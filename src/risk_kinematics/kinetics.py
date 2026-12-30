@@ -52,6 +52,10 @@ class StrategicStatus:
     """True when the trend line rose every day for the last ``TREND_RUN_DAYS`` days."""
 
 
+MAX_SPAN = pd.Timedelta(days=20 * 366)
+"""A longer log is taken as a mistyped date, such as 1900: every empty day counts as zero."""
+
+
 def _days(dates: pd.Series) -> pd.Series:
     """The calendar day of each report. The clock time is dropped, never the report."""
     if any(isinstance(d, str) for d in dates):
@@ -60,6 +64,10 @@ def _days(dates: pd.Series) -> pd.Series:
     blank = int(days.isna().sum())
     if blank:
         raise ValueError(f"{blank} report(s) with no date")
+    if not days.empty and days.max() - days.min() > MAX_SPAN:
+        raise ValueError(
+            f"reports run from {days.min():%Y-%m-%d} to {days.max():%Y-%m-%d}; check the dates"
+        )
     return days
 
 

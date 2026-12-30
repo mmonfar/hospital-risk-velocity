@@ -76,3 +76,10 @@ def test_plain_python_dates_are_read():
 def test_a_limit_below_the_mean_is_refused():
     with pytest.raises(ValueError, match="sigma"):
         calculate_risk_kinetics(add_harm_scores(log()), window=7, sigma=-2)
+
+
+def test_one_date_typed_as_1900_stops():
+    df = log()
+    df.loc[0, "Date"] = pd.Timestamp("1900-01-01")
+    with pytest.raises(ValueError, match="from 1900-01-01"):
+        total(df)
