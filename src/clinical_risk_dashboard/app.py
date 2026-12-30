@@ -52,9 +52,9 @@ units = sorted(df["Unit"].unique())
 scopes = [WHOLE, *units]
 
 
-def _scope_of(df_part: pd.DataFrame, scope: str, window: int, sigma: int):
+def _scope_of(df_part: pd.DataFrame, scope: str, window: int, sigma: int, start: pd.Timestamp):
     part = df_part if scope == WHOLE else cast(pd.DataFrame, df_part[df_part["Unit"] == scope])
-    k = calculate_risk_kinetics(part, window, sigma)
+    k = calculate_risk_kinetics(part, window, sigma, start, df["Date"].max())
     return classify(k.daily, k.mean, k.std, sigma, window)
 
 
@@ -63,7 +63,7 @@ if "scope_nav" not in st.session_state:
     # Open on the unit with the highest sigma now (default window and tolerance): the one
     # that needs attention first. The nav shows every unit's sigma, and "Whole hospital" is
     # one click away.
-    _z = {u: _scope_of(df, u, 7, 2).z_score for u in units}
+    _z = {u: _scope_of(df, u, 7, 2, df["Date"].min()).z_score for u in units}
     _first = max(_z, key=lambda u: _z[u])
     st.session_state["scope_nav"] = st.session_state["scope_hdr"] = _first
 
@@ -98,7 +98,7 @@ in_period = cast(pd.DataFrame, df[df["Date"] >= start_date])
 
 # ── Left nav: units with their sigma now (engine, same period, window and tolerance) ──────
 def _nav_label(scope: str) -> str:
-    s = _scope_of(in_period, scope, window, sigma)
+    s = _scope_of(in_period, scope, window, sigma, start_date)
     dot = {presentation.RED: ":red", presentation.AMBER: ":orange"}.get(
         presentation.status_view(s).colour, ":primary"
     )
@@ -125,7 +125,7 @@ scope_title = selected
 df_f = (
     in_period if selected == WHOLE else cast(pd.DataFrame, in_period[in_period["Unit"] == selected])
 )
-kinetics = calculate_risk_kinetics(df_f, window, sigma)
+kinetics = calculate_risk_kinetics(df_f, window, sigma, start_date, end_date)
 status = classify(kinetics.daily, kinetics.mean, kinetics.std, sigma, window)
 
 status_v = presentation.status_view(status)
@@ -170,7 +170,7 @@ totals = cast(pd.Series, df_f.groupby("Category")["weighted_score"].sum()).sort_
 )
 grand = float(totals.sum())
 shares = [(str(k), float(v) / grand) for k, v in totals.items()] if grand > 0 else []
-first, last = df_f["Date"].min(), df_f["Date"].max()
+first, last = start_date, end_date
 period_text = f"{first.day} {first:%b} to {last.day} {last:%b}" if not df_f.empty else "no days"
 show(
     view.drivers_how_html(

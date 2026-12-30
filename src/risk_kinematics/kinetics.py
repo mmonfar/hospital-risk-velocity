@@ -51,13 +51,23 @@ class StrategicStatus:
     """True when the trend line rose every day for the last ``TREND_RUN_DAYS`` days."""
 
 
-def calculate_risk_kinetics(df: pd.DataFrame, window: int, sigma: float) -> KineticSeries:
+def calculate_risk_kinetics(
+    df: pd.DataFrame,
+    window: int,
+    sigma: float,
+    start: pd.Timestamp | None = None,
+    end: pd.Timestamp | None = None,
+) -> KineticSeries:
     """Aggregate events per day, then smooth and differentiate.
 
     ``df`` needs ``Date``, ``weighted_score`` and ``raw_level`` (see ``add_harm_scores``).
     The days are reindexed to a complete daily calendar from the first to the last event:
     a day with no events counts as zero (``weighted_score`` and ``raw_level`` both 0), so the
     x axis is calendar-linear and every rate, mean, limit and velocity is per calendar day.
+    ``start`` and ``end`` set the calendar when the period is known. Pass them for one unit of a
+    hospital: without ``end`` the series stops at the unit's last report, so a unit that has been
+    quiet for weeks would be judged on that old day as if it were today. A log with no report at
+    all stays empty (NO_DATA). Reports outside the period raise ValueError.
     Velocity and acceleration are differences over ``window`` days, divided by ``window``.
 
     ``smooth`` is a trailing moving average: ``rolling(window, min_periods=window).mean()``,
@@ -79,7 +89,12 @@ def calculate_risk_kinetics(df: pd.DataFrame, window: int, sigma: float) -> Kine
 
     daily = df.groupby("Date").agg({"weighted_score": "sum", "raw_level": "mean"}).reset_index()
     if not daily.empty:
-        calendar = pd.date_range(daily["Date"].min(), daily["Date"].max(), freq="D", name="Date")
+        first, last = daily["Date"].min(), daily["Date"].max()
+        start = first if start is None else start
+        end = last if end is None else end
+        if first < start or last > end:
+            raise ValueError(f"reports from {first} to {last} fall outside the period {start} to {end}")
+        calendar = pd.date_range(start, end, freq="D", name="Date")
         daily = (
             daily.set_index("Date")
             .reindex(calendar, fill_value=0.0)

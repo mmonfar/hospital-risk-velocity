@@ -36,7 +36,8 @@ STATUS_RULE_BODY = (
     "period (the limit is set for an average, not for one day), and the trend line "
     "is checked too. If the trend line has gone up every day for the last {days} days, the "
     "status is at least Marginal variance, even when the latest average looks normal. "
-    "A rising trend never lowers an alert."
+    "A rising trend never lowers an alert. A rise that lasts for weeks becomes part of the "
+    "normal range and can stop showing."
 )
 STATUS_RULE = "How the status is decided: " + STATUS_RULE_BODY
 

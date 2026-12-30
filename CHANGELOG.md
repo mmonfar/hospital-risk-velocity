@@ -3,6 +3,8 @@
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+- Fixed: a unit was judged on the day of its own last report, shown as "now". A unit with a burst of reports followed by 25 days of silence still read Outside tolerance. The engine takes the start and end of the period (`calculate_risk_kinetics(..., start, end)`), and the page passes them for every unit.
+- Docs: a rise that lasts becomes part of the normal range and stops showing; measured in `docs/evidence/lasting_rise.py`, stated in the README and in the "How the status is decided" card.
 - Licensing: code is AGPL-3.0-or-later only; the commercial-licence offer is withdrawn for now.
 - Docs: `docs/WEIGHTS.md` adds counts by harm category, tested after the results above: smoothed counts match or beat the score on single kinds of change. Corrects the page's earlier statement that this was not tested.
 - Docs: `docs/WEIGHTS.md` shows squared and arithmetic weights side by side, with pros and cons, simulated false-alarm numbers and two monitors run together. Default weights unchanged. README: two statements corrected. Larger-run check added (20 times the runs, new seed): orderings held; false-alarm figure of the smoothed charts less exact than first shown.

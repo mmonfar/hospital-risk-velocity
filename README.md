@@ -35,7 +35,7 @@ cd hospital-risk-velocity
 python -m venv .venv
 .venv/bin/pip install -e ".[dev]"        # Windows: .venv\Scripts\pip install -e ".[dev]"
 .venv/bin/streamlit run app.py          # run from the repository root
-.venv/bin/pytest                          # optional: the test suite (301 tests)
+.venv/bin/pytest                          # optional: the test suite (307 tests)
 ```
 
 Everything installs from PyPI (numpy, pandas, streamlit). The theme and its font are bundled, so the app needs no other folder or external service.
@@ -54,7 +54,7 @@ The page opens on the unit with the highest risk. Each card says in words what i
 ## The method in brief
 
 1. **Harm score.** Each incident has a harm level A to I (NCC MERP categories, A = no error, I = death). Its weight is the square of its ordinal position (A = 1, B = 4, ... I = 81), so severe events dominate a daily sum.
-2. **Daily series, calendar-linear.** Weighted scores are summed per day. Days are reindexed to a complete calendar from the first to the last event, and a day with no events counts as zero. The x axis is therefore linear in calendar time, and every mean, limit and rate is per calendar day, not per day with a report.
+2. **Daily series, calendar-linear.** Weighted scores are summed per day. Days are reindexed to the complete calendar of the selected period, the same for every unit, and a day with no events counts as zero. A unit that has been quiet for weeks is so judged on the last day of the period, not on the day of its last report. The x axis is therefore linear in calendar time, and every mean, limit and rate is per calendar day, not per day with a report.
 3. **Velocity and acceleration.** The daily score is smoothed with a trailing moving average over the chosen window `w` (no line before a full window; trailing is a choice by logic, not from a source). Velocity is the difference of the smoothed series over `w` days divided by `w`; acceleration is the same operation on velocity. The first 3 x `w` days have no complete row, so a shorter period reads *No data*.
 4. **Control limit and status.** Mean and standard deviation are taken from the daily scores over the selected period. The limit for the `w`-day average is mean + sigma x sd / sqrt(`w`) (our algebra from NIST/SEMATECH e-Handbook 6.3.2.4 and SAS/QC EWMACHART; at 7 days and 2 sigma that is mean + 0.76 daily sd). The latest complete smoothed value gives a z-score on that same scale, so the chart line is over the limit exactly when z is above sigma: above the chosen sigma is *Outside tolerance*, above 0.7 x sigma is *Marginal variance*, otherwise *Within tolerance*.
 5. **Rising-trend rule.** If the smoothed trend line rose on each of the last 6 days, a status that would read *Within tolerance* is raised to *Marginal variance*. The trend can raise a status to Marginal only; it never lowers a status and never overrides *Outside tolerance*. The 6-day run is a run-chart convention from general statistical process control practice. It is not yet tied to a published source.
@@ -77,7 +77,7 @@ The page opens on the unit with the highest risk. Each card says in words what i
 - Prototype on synthetic data. It has not been validated against real incident data and gives no forecast. Warning performance has been tested in simulation only: in a stable simulated ward at 2 sigma, an *Outside tolerance* alarm comes about every 80 days and any alert about every 32 days ([`docs/WEIGHTS.md`](docs/WEIGHTS.md)).
 - The harm weights, the 0.7 x sigma band and the 6-day run are conventions, not calibrated or sourced values.
 - A single daily total is sensitive to reporting volume: more reporting (not more harm) raises the score. Reporting culture is not modelled.
-- Mean and standard deviation come from the selected period itself, so a long surge inside a short period inflates the baseline.
+- Mean and standard deviation come from the selected period itself, so a rise that lasts becomes the new normal and stops showing. In a simulated ward (90 days, 2 reports a day, 2 sigma) where reports tripled and stayed there, the status read *Outside tolerance* in 81% of runs after 14 days, 50% after 30 days and 12% after 60 days; for a doubling 39%, 24% and 9% ([`docs/evidence/lasting_rise.py`](docs/evidence/lasting_rise.py)). "Within tolerance" does not mean that the level is acceptable.
 - The latest complete day is the one judged; periods shorter than about 2 x window days return *No data*.
 - Near-zero variation gives an unstable z-score.
 

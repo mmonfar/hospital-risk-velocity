@@ -33,7 +33,7 @@ Dashboard `clinical_risk_dashboard`:
 
 ## Tests
 Command: `python -m pytest` (repo root).
-Last run (8 Nov 2026): 301 passed, about 23 s.
+Last run (30 Dec 2026): 307 passed, about 7 s.
 Folders: `tests/engine/` (harm, kinetics, calendar and trend) and `tests/app/` (presentation, view, sample data, app smoke, trend badge).
 
 Specs: see `docs/specs/`.
