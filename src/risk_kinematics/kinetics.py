@@ -14,8 +14,9 @@ import pandas as pd
 TREND_RUN_DAYS = 6
 """Days in a row the smoothed trend line must rise before the status reports a rising trend.
 
-Six rising points in a row is used as a run-chart convention (general statistical
-process control practice); it is not yet tied to a published source. It is judged on the same
+Six or more points in a row is the trend test in Carey's run-chart rules, as listed by
+Anhoej 2015 (doi 10.1371/journal.pone.0121349), who reports that trend tests do not help to find
+shifts and add false alarms. Our own simulation is in docs/evidence/rule_check.py. It is judged on the same
 smoothed "Trend" line the dashboard chart draws, so the status can never contradict the chart.
 """
 

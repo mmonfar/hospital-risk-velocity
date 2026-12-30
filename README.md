@@ -68,7 +68,7 @@ The page opens on the unit with the highest risk. Each card says in words what i
 | Kinetic window | 3, 7 or 15 days (default 7) | page selector | User input |
 | Tolerance mode | 1, 2 or 3 sigma (68%, 95%, 99.7%; default 2) | page selector | User input; normal-curve labels, not false-alarm rates |
 | Marginal band | above 0.7 x sigma | `risk_kinematics.kinetics` | Convention, not sourced |
-| Rising-trend run | 6 consecutive rising days | `TREND_RUN_DAYS` | Run-chart convention, not yet sourced |
+| Rising-trend run | 6 consecutive rising days | `TREND_RUN_DAYS` | Used in published run-chart rules (Carey: 6 or more), but [Anhøj 2015](https://doi.org/10.1371/journal.pone.0121349) finds trend tests add false alarms and little else |
 | Momentum cut-off | +/- 0.01 acceleration | `presentation.MOMENTUM_DEADBAND` | Display threshold |
 | Synthetic data | seed 7, 90 days, about 5.5 reports a day plus a 14-day surge | `sample_data` | Synthetic |
 
