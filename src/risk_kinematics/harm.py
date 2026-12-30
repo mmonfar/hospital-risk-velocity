@@ -16,10 +16,17 @@ HARM_WEIGHTS: dict[str, int] = {level: (i + 1) ** 2 for i, level in enumerate(HA
 def add_harm_scores(df: pd.DataFrame, column: str = "Harm_Level") -> pd.DataFrame:
     """Return a copy with ``weighted_score`` and ``raw_level`` columns.
 
-    Unknown levels map to NaN.
+    Small letters and spaces round the letter are accepted. Any other value, or a blank,
+    raises ValueError: scored as nothing, a death typed "Death" would leave the ward
+    looking normal.
     """
     out = df.copy()
-    levels = cast(pd.Series, out[column])
+    levels = cast(pd.Series, out[column]).map(
+        lambda level: level.strip().upper() if isinstance(level, str) else level
+    )
+    unknown = int((~levels.isin(HARM_LEVELS)).sum())
+    if unknown:
+        raise ValueError(f"{unknown} report(s) with a harm level that is blank or not A to I")
     out["weighted_score"] = levels.map(HARM_WEIGHTS)
     out["raw_level"] = levels.map(HARM_ORDINAL)
     return out

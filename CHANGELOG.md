@@ -3,6 +3,7 @@
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+- Fixed: reports could be lost without a word. A harm level typed "i" or "I " scored nothing, so a death left the ward Within tolerance; small letters and spaces are now read, and any other level stops with an error. Reports with a clock time were dropped from the daily totals (18 of 432 points left in the test); the time is now ignored. Blank dates, dates given as text, missing scores and a sigma of 0 or less now stop with a clear message. The page shows made-up data only and is unchanged.
 - Fixed: a unit was judged on the day of its own last report, shown as "now". A unit with a burst of reports followed by 25 days of silence still read Outside tolerance. The engine takes the start and end of the period (`calculate_risk_kinetics(..., start, end)`), and the page passes them for every unit.
 - Docs: a rise that lasts becomes part of the normal range and stops showing; measured in `docs/evidence/lasting_rise.py`, stated in the README and in the "How the status is decided" card.
 - Licensing: code is AGPL-3.0-or-later only; the commercial-licence offer is withdrawn for now.

@@ -52,6 +52,17 @@ class StrategicStatus:
     """True when the trend line rose every day for the last ``TREND_RUN_DAYS`` days."""
 
 
+def _days(dates: pd.Series) -> pd.Series:
+    """The calendar day of each report. The clock time is dropped, never the report."""
+    if any(isinstance(d, str) for d in dates):
+        raise ValueError("dates are text; convert them first, day and month can be swapped")
+    days = cast(pd.Series, pd.to_datetime(dates)).dt.normalize()
+    blank = int(days.isna().sum())
+    if blank:
+        raise ValueError(f"{blank} report(s) with no date")
+    return days
+
+
 def calculate_risk_kinetics(
     df: pd.DataFrame,
     window: int,
@@ -68,7 +79,8 @@ def calculate_risk_kinetics(
     ``start`` and ``end`` set the calendar when the period is known. Pass them for one unit of a
     hospital: without ``end`` the series stops at the unit's last report, so a unit that has been
     quiet for weeks would be judged on that old day as if it were today. A log with no report at
-    all stays empty (NO_DATA). Reports outside the period raise ValueError.
+    all stays empty (NO_DATA). Reports outside the period raise ValueError, and so do blank
+    dates, dates given as text and missing scores. A clock time in ``Date`` is ignored.
     Velocity and acceleration are differences over ``window`` days, divided by ``window``.
 
     ``smooth`` is a trailing moving average: ``rolling(window, min_periods=window).mean()``,
@@ -87,6 +99,15 @@ def calculate_risk_kinetics(
     """
     if window < 1:
         raise ValueError(f"window must be >= 1, got {window}")
+    if not sigma > 0:
+        raise ValueError(f"sigma must be above 0, got {sigma}")
+
+    df = df.assign(Date=_days(cast(pd.Series, df["Date"])))
+    unscored = int(df[["weighted_score", "raw_level"]].isna().any(axis=1).sum())
+    if unscored:
+        raise ValueError(f"{unscored} report(s) with no score; they would count as zero")
+    start = None if start is None else start.normalize()
+    end = None if end is None else end.normalize()
 
     daily = df.groupby("Date").agg({"weighted_score": "sum", "raw_level": "mean"}).reset_index()
     if not daily.empty:
@@ -94,7 +115,9 @@ def calculate_risk_kinetics(
         start = first if start is None else start
         end = last if end is None else end
         if first < start or last > end:
-            raise ValueError(f"reports from {first} to {last} fall outside the period {start} to {end}")
+            raise ValueError(
+                f"reports from {first} to {last} fall outside the period {start} to {end}"
+            )
         calendar = pd.date_range(start, end, freq="D", name="Date")
         daily = (
             daily.set_index("Date")
@@ -110,7 +133,9 @@ def calculate_risk_kinetics(
     mean = float(scores.mean())
     std = float(cast(float, scores.std()))
     limit_sd = std / float(np.sqrt(window))
-    return KineticSeries(daily=daily, mean=mean, std=std, ucl=mean + sigma * limit_sd, limit_sd=limit_sd)
+    return KineticSeries(
+        daily=daily, mean=mean, std=std, ucl=mean + sigma * limit_sd, limit_sd=limit_sd
+    )
 
 
 def classify(
