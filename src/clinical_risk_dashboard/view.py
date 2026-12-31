@@ -166,11 +166,13 @@ def trend_svg(
     """
     smooth = [float(v) for v in daily["smooth"]]
     n = len(smooth)
-    if n < 2:
+    # The first days have no value until the window is full: they are left out of the line and the scale.
+    drawn = [(i, v) for i, v in enumerate(smooth) if math.isfinite(v)]
+    if len(drawn) < 2:
         return '<div class="rw-st">Not enough days to draw a trend.</div>'
     left, right, top, bottom = pad
     pw, ph = w - left - right, h - top - bottom
-    ymax = _nice_max(max(max(smooth) * 1.15, ucl * 1.5))
+    ymax = _nice_max(max(max(v for _, v in drawn) * 1.15, ucl * 1.5))
 
     def x(i: int) -> float:
         return left + pw * i / (n - 1)
@@ -203,12 +205,12 @@ def trend_svg(
         f'<text x="{left + 8}" y="{ly - 8:.1f}" font-size="{fs + 1}" font-weight="700" '
         f'fill="#17242B" fill-opacity=".8">Limit {ucl:.0f} ({sigma:g}σ)</text>'
     )
-    pts = " ".join(f"{x(i):.1f},{y(v):.1f}" for i, v in enumerate(smooth))
+    pts = " ".join(f"{x(i):.1f},{y(v):.1f}" for i, v in drawn)
     o.append(
         f'<polyline class="trend" points="{pts}" fill="none" stroke="#008080" '
         'stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>'
     )
-    ex, ey = x(n - 1), y(smooth[-1])
+    ex, ey = x(drawn[-1][0]), y(drawn[-1][1])
     o.append(
         f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="10" fill="#008080" opacity=".16"/>'
         f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="5.5" fill="#008080" stroke="#fff" '

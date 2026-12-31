@@ -35,12 +35,12 @@ cd hospital-risk-velocity
 python -m venv .venv
 .venv/bin/pip install -e ".[dev]"        # Windows: .venv\Scripts\pip install -e ".[dev]"
 .venv/bin/streamlit run app.py          # run from the repository root
-.venv/bin/pytest                          # optional: the test suite (307 tests)
+.venv/bin/pytest                          # optional: the test suite (329 tests)
 ```
 
 Everything installs from PyPI (numpy, pandas, streamlit). The theme and its font are bundled, so the app needs no other folder or external service.
 
-## What it looks like (v2.1.0)
+## What it looks like (v2.2.0)
 Desktop (1440 px):
 
 ![Risk early warning dashboard, desktop view](docs/screenshots/app_v2_1440.png)

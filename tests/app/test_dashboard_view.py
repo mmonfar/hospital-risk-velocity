@@ -85,3 +85,30 @@ def test_stylesheet_embeds_the_local_font_and_no_cdn() -> None:
     assert "{{FONT_B64}}" not in css
     assert "http://" not in css
     assert "https://" not in css
+
+
+@pytest.mark.parametrize("window", [7, 14, 30])
+def test_trend_line_is_drawn_and_fits_the_scale(window: int) -> None:
+    """The first days have no trend value. They once emptied the whole chart (scale 0 to 10, no line)."""
+    import re
+
+    import pandas as pd
+
+    days = pd.date_range("2026-01-01", periods=90)
+    score = pd.Series([float((i * 7) % 60) for i in range(90)])
+    daily = pd.DataFrame({"Date": days, "smooth": score.rolling(window, min_periods=window).mean()})
+    ucl = 56.0
+    svg = view.trend_svg(daily, ucl, 1.0, 2, "ICU", w=760, h=300, fs=12, pad=(42, 18, 16, 30))
+    assert "nan" not in svg
+    line = re.search(r'<polyline class="trend" points="([^"]+)"', svg)
+    assert line and len(line.group(1).split()) == 90 - window + 1
+    scale = [float(v) for v in re.findall(r'fill="#8A979D">([\d.]+)</text>', svg)]
+    assert max(scale) >= ucl
+
+
+def test_too_few_trend_days_say_so() -> None:
+    import pandas as pd
+
+    daily = pd.DataFrame({"Date": pd.date_range("2026-01-01", periods=5), "smooth": [float("nan")] * 5})
+    svg = view.trend_svg(daily, 1.0, 0.0, 2, "ICU", w=760, h=300, fs=12, pad=(42, 18, 16, 30))
+    assert "Not enough days" in svg
