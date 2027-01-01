@@ -5,6 +5,7 @@ import math
 import pandas as pd
 import pytest
 from risk_kinematics import Tolerance, calculate_risk_kinetics, classify
+from risk_kinematics.kinetics import has_rising_trend
 
 from .conftest import flat_log, make_log, random_log, spike_log
 
@@ -113,3 +114,53 @@ def test_status_and_chart_cannot_disagree(window: int, sigma: int, seed: int) ->
     last_line = float(k.daily.dropna().iloc[-1]["smooth"])
     assert (last_line > k.ucl) == (s.z_score > sigma)
     assert (s.tolerance is Tolerance.OUTSIDE) == (last_line > k.ucl)
+
+
+def _status(latest: float, sigma: float = 2) -> Tolerance:
+    """Status of a flat line ending at ``latest``. Mean 0, daily sd 2, window 4: one limit sd is 1."""
+    daily = pd.DataFrame({"smooth": [latest] * 8, "velocity": 0.0, "acceleration": 0.0})
+    return classify(daily, 0.0, 2.0, sigma, 4).tolerance
+
+
+@pytest.mark.parametrize(
+    ("latest", "status"),
+    [
+        (1.4, Tolerance.WITHIN),  # 70% of the limit, exactly
+        (1.45, Tolerance.MARGINAL),
+        (2.0, Tolerance.MARGINAL),  # on the limit is not over it
+        (2.01, Tolerance.OUTSIDE),
+        (-5.0, Tolerance.WITHIN),
+    ],
+)
+def test_marginal_starts_at_seven_tenths_of_the_limit(latest: float, status: Tolerance) -> None:
+    assert _status(latest) is status
+
+
+@pytest.mark.parametrize("sigma", [0, -1, math.nan])
+def test_sigma_must_be_above_zero(sigma: float) -> None:
+    with pytest.raises(ValueError, match="sigma"):
+        calculate_risk_kinetics(flat_log(), 7, sigma)
+
+
+@pytest.mark.parametrize(("rises", "expected"), [(5, False), (6, True)])
+def test_trend_needs_six_rises_in_a_row(rises: int, expected: bool) -> None:
+    line = [9.0, 1.0, *(1.0 + step for step in range(1, rises + 1))]
+    daily = pd.DataFrame({"smooth": [9.0] * 5 + line})
+    assert has_rising_trend(daily) is expected
+
+
+def test_longest_log_is_twenty_leap_years() -> None:
+    first = pd.Timestamp("2000-01-01")
+    for days, accepted in ((7320, True), (7321, False)):
+        log = pd.DataFrame(
+            {
+                "Date": [first, first + pd.Timedelta(days=days)],
+                "weighted_score": 1.0,
+                "raw_level": 1.0,
+            }
+        )
+        if accepted:
+            assert len(calculate_risk_kinetics(log, 7, 2).daily) == days + 1
+        else:
+            with pytest.raises(ValueError, match="check the dates"):
+                calculate_risk_kinetics(log, 7, 2)
