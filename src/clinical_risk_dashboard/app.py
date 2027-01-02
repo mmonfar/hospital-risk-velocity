@@ -21,7 +21,7 @@ from clinical_risk_dashboard import presentation, stress, view
 from clinical_risk_dashboard.sample_data import generate_incidents
 
 st.set_page_config(page_title="Risk early warning", page_icon="◼", layout="wide")
-# One stylesheet for the whole page, Local font inside.
+# The page styles, with the local fonts inside.
 st.html(f"<style>{view.stylesheet()}</style>")
 
 
@@ -30,11 +30,11 @@ def show(html: str) -> None:
     st.markdown(html, unsafe_allow_html=True)
 
 
-# mmonfar. wordmark: the square is an EMPTY element (brand-identity snippets/wordmark.html), never a "." character.
-WORDMARK_HTML = (
-    '<div class="rw"><div class="rw-logo">mmonfar<i aria-hidden="true"></i></div></div>'
-    '<div class="mm-pane-name">Risk early warning</div>'
-)
+# The mmonfar. wordmark sits in Streamlit's logo place. Its square is part of the drawing.
+WORDMARK_SQUARE = '<rect x="4203.0" y="0" width="110.0" height="110.0" fill="#008080"/>'
+if WORDMARK_SQUARE not in view.WORDMARK.read_text(encoding="utf-8"):
+    raise ValueError("wordmark.svg lost its teal square")
+st.logo(str(view.WORDMARK), size="large")
 
 
 @st.cache_data
@@ -83,14 +83,17 @@ def _from_hdr() -> None:
     st.session_state["scope_nav"] = st.session_state["scope_hdr"]
 
 
-# ── Header selectors (read first: the nav shows sigma for the chosen window and tolerance) ──
-head_l, h_unit, h_set = st.columns([3.2, 1.4, 1], vertical_alignment="bottom")
-with h_unit:  # phone only: on a laptop the unit is picked in the left list
-    st.selectbox("Unit", scopes, key="scope_hdr", on_change=_from_hdr)
-with h_set, st.popover("Settings", icon=":material/tune:", use_container_width=True):
-    period_label = st.selectbox("Period", list(PERIODS), index=len(PERIODS) - 1, key="period")
-    window = WINDOWS[st.selectbox("Average over", list(WINDOWS), index=1, key="window")]
-    sigma_label = st.selectbox("Tolerance", list(SIGMA_OPTIONS), index=1, key="tolerance")
+# ── Left panel: units first, Settings at its foot. Settings is read first, because the unit
+# list shows sigma for the chosen window and tolerance. ──
+with st.sidebar:
+    nav = st.container()
+    with (
+        st.container(key="settings"),
+        st.popover("Settings", icon=":material/tune:", use_container_width=True),
+    ):
+        period_label = st.selectbox("Period", list(PERIODS), index=len(PERIODS) - 1, key="period")
+        window = WINDOWS[st.selectbox("Average over", list(WINDOWS), index=1, key="window")]
+        sigma_label = st.selectbox("Tolerance", list(SIGMA_OPTIONS), index=1, key="tolerance")
 sigma = SIGMA_OPTIONS[sigma_label]
 
 # ── Period filter ────────────────────────────────────────────────────────────────────
@@ -110,8 +113,8 @@ def _nav_label(scope: str) -> str:
     return f"{dot}[●]  {scope}   :gray[{view.status_sigma(s)}]"
 
 
-with st.sidebar:
-    show(WORDMARK_HTML)
+with nav:
+    show('<div class="mm-pane-name">Risk early warning</div>')
     show(view.nav_units_title_html())
     st.radio(
         "Unit",
@@ -149,8 +152,10 @@ momentum = presentation.momentum_lines(
 )
 hot_unit, hot_category = presentation.hotspot(df_f)
 
-with head_l:
+with st.container(key="head"):
     show(view.header_html(scope_title))
+    # phone only: the title is the unit picker. On a laptop the unit is picked in the left list.
+    st.selectbox("Unit", scopes, key="scope_hdr", on_change=_from_hdr)
 
 with st.container(key="now_tabs"):
     now, trend, causes, stress_tab, method = st.tabs(["Now", "Trend", "Causes", "Stress", "Method"])

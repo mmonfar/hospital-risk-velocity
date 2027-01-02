@@ -11,55 +11,18 @@
 /* Streamlit frame */
 .stApp{background:var(--rw-canvas);color:var(--rw-ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .stApp p,.stApp label,.stApp input,.stApp button,.stApp [data-baseweb] div{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
-[data-testid="stHeader"]{background:transparent}
-[data-testid="stDecoration"],[data-testid="stToolbarActions"],[data-testid="stMainMenu"],[data-testid="stAppDeployButton"]{display:none}
 [data-testid="stExpandSidebarButton"]{color:var(--rw-ink)}
-.stMainBlockContainer,.block-container{max-width:1232px;padding:20px 32px 12px}
 .stMainBlockContainer [data-testid="stVerticalBlock"]{gap:var(--rw-g)}
-[data-testid="stSidebarHeader"]{display:none}
 
-/* Keep room for the scroll bar on every tab, so nothing moves sideways between a short and a long one. */
-[data-testid="stMain"] { scrollbar-gutter: stable; }
-@media (max-width: 700px) { [data-testid="stMain"] { scrollbar-width: none; } [data-testid="stMain"]::-webkit-scrollbar { display: none; } }
-/* mmonfar side panel: this block is the same, word for word, in every tool. */
-[data-testid="stSidebar"] { background: #FFFFFF; border-right: 1px solid #E3E5E4; }
-[data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding: 0 12px; }
-[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding: 0; }
-[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 10px; }
-.mm-pane-name, [data-testid="stSidebarNav"]::before { display: block; padding: 0 12px 14px;
-  font: 600 14px/20px "Plus Jakarta Sans", sans-serif; letter-spacing: 0; color: rgba(23,36,43,0.72); }
-.mm-pane-label { padding: 0 12px 14px; font: 700 14px/20px "Space Grotesk", "Plus Jakarta Sans", sans-serif;
-  letter-spacing: .1em; text-transform: uppercase; color: rgba(23,36,43,0.72); }
-[data-testid="stSidebar"] [role="radiogroup"], [data-testid="stSidebarNavItems"] { display: flex; flex-direction: column;
-  gap: 2px; padding: 0; margin: 0; }
-[data-testid="stSidebar"] [data-testid="stRadio"], [data-testid="stSidebar"] [data-testid="stRadio"] > div,
-[data-testid="stSidebar"] [role="radiogroup"], [data-testid="stSidebar"] [role="radiogroup"] > *,
-[data-testid="stSidebar"] [data-testid="stElementContainer"] { width: 100% !important; }
-[data-testid="stSidebarNavItems"] li, [data-testid="stSidebarNavItems"] li > * { margin: 0; }
-[data-testid="stSidebar"] [data-testid="stRadioOption"], [data-testid="stSidebarNavLink"] { box-sizing: border-box;
-  width: 100%; height: auto; min-height: 36px; margin: 0; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
-[data-testid="stSidebar"] [data-testid="stRadioOption"] p, [data-testid="stSidebarNavLink"] span { font-size: 14px;
-  font-weight: 600; line-height: 20px; color: rgba(23,36,43,0.72); }
-[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover, [data-testid="stSidebarNavLink"]:hover { background: rgba(23,36,43,0.06); }
-[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"],
-[data-testid="stSidebarNavLink"][aria-current="page"] { background: #E4EFEB; }
-[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p,
-[data-testid="stSidebarNavLink"][aria-current="page"] span { color: #17242B; }
-/* end of the side panel block */
 
 /* Left nav */
 .mm-pane-label{padding-top:8px}
-.rw-logo{font-weight:800;font-size:24px;letter-spacing:-.05em;color:var(--rw-ink);line-height:1;padding:30px 12px 12px}
-.rw-logo i,.rw-mobrand i{display:inline-block;width:.11em;height:.11em;margin-left:.016em;background:var(--rw-teal)}
 [data-testid="stSidebar"] [data-testid="stRadio"] > label{display:none}
 [data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child{display:none}
 [data-testid="stSidebar"] [data-testid="stRadioOption"] p{white-space:pre}
 
 /* Header selectors */
-[data-testid="stSelectbox"] label p{font-size:14px;font-weight:600;color:var(--rw-mute);letter-spacing:.02em}
 [data-testid="stSelectbox"] [data-baseweb="select"] > div{background:var(--rw-card);border:1px solid var(--rw-rule);border-radius:8px;min-height:38px;font-weight:600;font-size:14px}
-.rw-head{padding-top:6px;margin-bottom:6px}
-.rw .rw-h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:6px 0 0;padding:0;color:var(--rw-ink)}
 
 /* Cards */
 .rw,.rw *{font-family:"Plus Jakarta Sans",system-ui,sans-serif;box-sizing:border-box}
@@ -71,8 +34,6 @@
 .rw-c8{grid-column:span 8}.rw-c4{grid-column:span 4}
 .rw-m{display:none}
 .rw-quiet{font-size:14px;color:var(--rw-mute);margin-top:4px}
-.rw-mobrand{font-weight:800;font-size:24px;letter-spacing:-.05em;color:var(--rw-ink);margin-bottom:6px}
-.rw-mobrand,.rw-head .rw-quiet span{white-space:nowrap}
 .rw-act{border-color:var(--rw-teal)}
 .rw-now{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
 .rw .rw-act.w{border-color:var(--rw-amber)}
@@ -97,8 +58,6 @@
 .rw-fact .rw-i{color:var(--rw-teal)}
 .rw-rule{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--rw-rule)}
 .rw-st + .rw-rule{margin-top:16px}
-[data-testid="stTabs"] [role="tab"] p{font-size:15px;font-weight:600}
-[data-testid="stPopover"] button{border-radius:999px;border:1px solid var(--rw-rule);background:var(--rw-card);min-height:40px}
 @media(min-width:768px){.st-key-scope_hdr{display:none}}
 /* beside the answer on a laptop, so its phone tab is not shown there */
 @media(min-width:701px){.rw-hero.alone,.st-key-now_tabs [role="tab"]:nth-of-type(2){display:none}}
@@ -115,43 +74,21 @@
 .rw-evk span{display:flex;gap:8px;align-items:center}
 .rw-evk i{width:14px;height:14px;border-radius:4px;flex:none}
 
-/* mmonfar answer card: this block is the same, word for word, in every tool. */
-.ccp-answer, .rw .rw-act { display: block; background: #FFFFFF; border-width: 1.5px; border-style: solid; border-radius: 14px;
-  padding: 22px; box-shadow: none; min-height: 100%; }
-.ccp-chip, .rw-chip { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 5px 12px 5px 9px;
-  font-size: 14px; font-weight: 700; line-height: 20px; color: #17242B; white-space: nowrap; }
-.ccp-answer .headline, .rw-dir { font: 800 27px/1.14 "Plus Jakarta Sans", sans-serif; letter-spacing: -.03em; color: #17242B;
-  margin: 10px 0 16px; }
-.ccp-fact, .rw-fact { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 10px 0;
-  border-top: 1px solid #E3E5E4; font-size: 15px; line-height: 24px; color: #17242B; }
-.ccp-fact .v, .rw-fact .v { font-weight: 800; font-size: 17px; white-space: nowrap; }
-.ccp-note, .rw-ctx { font-size: 14px; line-height: 1.4; color: rgba(23,36,43,0.72); }
-.ccp-chart, .rw .rw-hero { background: #FFFFFF; border: 1px solid #E3E5E4; border-radius: 14px; padding: 20px 22px 12px; box-shadow: none; }
-.ccp-t, .rw .rw-hero .rw-t { font: 800 16px/24px "Plus Jakarta Sans", sans-serif; letter-spacing: 0; color: #17242B; }
-.ccp-chart svg, .rw-chart { display: block; margin-top: 10px; }
-@media (max-width: 700px) {
-  .ccp-answer, .rw .rw-act { padding: 16px; }
-  .ccp-answer .headline, .rw-dir { font-size: 23px; margin: 10px 0 12px; }
-  .ccp-fact, .rw-fact { padding: 9px 0; }
-  .ccp-chart, .rw .rw-hero { padding: 16px 14px 10px; }
-}
-/* end of the answer card block */
 /* Phone */
 @media(max-width:700px){
-[data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]{flex-wrap:wrap;gap:8px}
-[data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{min-width:calc(50% - 8px)!important;flex:1 1 calc(50% - 8px)!important;width:auto!important}
-[data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child{min-width:100%!important}
-.stMainBlockContainer,.block-container{padding:21px 16px 16px}
 /* A phone shows one thing at a time: the answer, and the picture in its own tab.
    Each fits the screen an iPhone leaves between the browser bars (375 x 629). */
 .rw-hero.beside{display:none}
-.st-key-now_tabs [role="tablist"]{gap:14px}
+/* The unit name is the title and also the unit picker: it lies over the title, so nothing else moves. */
+.st-key-head{position:relative}
+.st-key-head .rw-h1{visibility:hidden}
+.st-key-scope_hdr{position:absolute;top:0;left:0;width:auto!important;max-width:100%;z-index:1}
+.st-key-scope_hdr [role="group"]{border:0;background:transparent;box-shadow:none;height:24px;min-height:0;padding:0;width:auto}
+.st-key-scope_hdr input{font:800 21.6px/24px "Plus Jakarta Sans",sans-serif!important;letter-spacing:-.02em;color:#17242B;padding:0;height:24px;min-height:0;width:210px;field-sizing:content;cursor:pointer}
+@supports (field-sizing:content){.st-key-scope_hdr input{width:auto}}
+.st-key-scope_hdr button{height:24px;min-height:0;padding:0 0 0 6px}
 .st-key-scope_hdr label{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
 
-[data-testid="stHeader"]{display:none}
-.rw .rw-h1{display:none}
-.rw-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:25px;padding-top:0}
-.rw-head .rw-quiet{margin:0;text-align:right}
 .rw-now{display:block}
 .rw-rule{grid-template-columns:104px 1fr;gap:12px}
 .rw-grid{display:flex;flex-direction:column;gap:8px}

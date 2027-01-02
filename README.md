@@ -21,7 +21,7 @@ The first screen fits a laptop or a phone without scrolling. It has one message 
 - **Four facts**: distance to the limit, the trend with the latest day beside it (so a cooling latest day is never read as all clear while the trend still rises), number of reports, and main cause.
 - **Chart**: the average harm score with its limit and a "Now" marker.
 
-Three more tabs hold the rest: **Causes** (share of harm by category), **Stress test** (what the status does when something unusual happens) and **Method** (how the status is decided). The unit is picked in the left list, or at the top on a phone. **Settings** holds the period, the averaging window (3, 7 or 15 days) and the tolerance (1, 2 or 3 sigma).
+Three more tabs hold the rest: **Causes** (share of harm by category), **Stress test** (what the status does when something unusual happens) and **Method** (how the status is decided). The unit is picked in the left list, or on a phone by pressing its name. **Settings**, at the foot of the left panel, holds the period, the averaging window (3, 7 or 15 days) and the tolerance (1, 2 or 3 sigma).
 
 The data are generated, not loaded: a seeded generator (`clinical_risk_dashboard.sample_data.generate_incidents`) produces 90 days of synthetic incident reports for five units and five categories, with a surge of medication events in one unit over the last 14 days so the dashboard has a signal to find.
 

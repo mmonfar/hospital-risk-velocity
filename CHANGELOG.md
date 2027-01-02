@@ -11,6 +11,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 - Changed: the logo square has its brand size, and the left panel has the same style as the cardiac planner.
 - Changed: on a phone the page shows one thing at a time. The answer fits the screen without scrolling and the chart has its own tab. On a laptop they stay side by side.
 - Changed: nothing moves when you change tab, and the answer card has the same style as the cardiac planner.
+- Changed: the page design now comes from one file shared by all the tools (`static/tool-page.css`). The **Settings** button is always at the foot of the left panel. On a phone one **Menu** button sits at the right of the logo, and the unit name is also the unit picker.
+- Fixed: the logo is a drawing, so it looks the same in every browser.
 
 ## [2.4.0] - 2027-01-02
 

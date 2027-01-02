@@ -6,7 +6,7 @@ from typing import cast
 import pandas as pd
 import pytest
 import streamlit as st
-from clinical_risk_dashboard import presentation
+from clinical_risk_dashboard import presentation, view
 from clinical_risk_dashboard.sample_data import UNITS, generate_incidents
 from risk_kinematics import StrategicStatus, calculate_risk_kinetics, classify
 from streamlit.testing.v1 import AppTest
@@ -114,9 +114,11 @@ def test_short_period_still_renders() -> None:
     assert "Reports in 30 days" in page_html(at)
 
 
-def test_page_carries_the_mmonfar_wordmark(default_run: AppTest) -> None:
-    html = page_html(default_run)
-    assert 'mmonfar<i aria-hidden="true"></i>' in html
+def test_page_carries_the_mmonfar_wordmark() -> None:
+    """One logo, in Streamlit's own logo place, drawn and with the teal square."""
+    svg = view.WORDMARK.read_text(encoding="utf-8")
+    assert '<rect x="4203.0" y="0" width="110.0" height="110.0" fill="#008080"/>' in svg
+    assert APP.read_text(encoding="utf-8").count("st.logo(") == 1
 
 
 def test_lost_days_before_the_30_day_view_are_named(monkeypatch: pytest.MonkeyPatch) -> None:

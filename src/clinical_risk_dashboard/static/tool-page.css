@@ -1,0 +1,95 @@
+/* mmonfar tool page. The one design for every mmonfar tool made with Streamlit.
+   Every tool carries an exact copy of this file. Change the master, then copy it.
+   Places: logo top left; the same Settings button at the foot of the left panel; on a phone the
+   Menu button at the right of the logo; title, one quiet line, tabs, then answer and picture. */
+/* Keep room for the scroll bar on every tab, so nothing moves sideways between a short and a long one. */
+[data-testid="stMain"] { scrollbar-gutter: stable; }
+@media (max-width: 700px) { [data-testid="stMain"] { scrollbar-width: none; } [data-testid="stMain"]::-webkit-scrollbar { display: none; } }
+/* mmonfar side panel: this block is the same, word for word, in every tool. */
+[data-testid="stSidebar"] { background: #FFFFFF; border-right: 1px solid #E3E5E4; }
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding: 0 12px; }
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding: 0; }
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 10px; }
+.mm-pane-name, [data-testid="stSidebarNav"]::before { display: block; padding: 0 12px 14px;
+  font: 600 14px/20px "Plus Jakarta Sans", sans-serif; letter-spacing: 0; color: rgba(23,36,43,0.72); }
+.mm-pane-label { padding: 0 12px 14px; font: 700 14px/20px "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  letter-spacing: .1em; text-transform: uppercase; color: rgba(23,36,43,0.72); }
+[data-testid="stSidebar"] [role="radiogroup"], [data-testid="stSidebarNavItems"] { display: flex; flex-direction: column;
+  gap: 2px; padding: 0; margin: 0; }
+[data-testid="stSidebar"] [data-testid="stRadio"], [data-testid="stSidebar"] [data-testid="stRadio"] > div,
+[data-testid="stSidebar"] [role="radiogroup"], [data-testid="stSidebar"] [role="radiogroup"] > *,
+[data-testid="stSidebar"] [data-testid="stElementContainer"] { width: 100% !important; }
+[data-testid="stSidebarNavItems"] li, [data-testid="stSidebarNavItems"] li > * { margin: 0; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"], [data-testid="stSidebarNavLink"] { box-sizing: border-box;
+  width: 100%; height: auto; min-height: 36px; margin: 0; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"] p, [data-testid="stSidebarNavLink"] span { font-size: 14px;
+  font-weight: 600; line-height: 20px; color: rgba(23,36,43,0.72); }
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover, [data-testid="stSidebarNavLink"]:hover { background: rgba(23,36,43,0.06); }
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"],
+[data-testid="stSidebarNavLink"][aria-current="page"] { background: #E4EFEB; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p,
+[data-testid="stSidebarNavLink"][aria-current="page"] span { color: #17242B; }
+/* end of the side panel block */
+
+/* Logo: 24 px type, 18.5 px high and 104 px wide, in the panel and on a phone. */
+[data-testid="stSidebarHeader"] { height: auto; min-height: 0; margin: 0; padding: 30px 12px 6px; }
+/* 24 px type, the same wordmark size in every tool: 24 x .769 high, 103 px wide */
+[data-testid="stSidebarLogo"], [data-testid="stHeaderLogo"] { height: 18.5px !important; max-width: none; margin: 0; }
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding: 14px 0 16px; }
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stToolbarActions"], [data-testid="stMainMenu"], [data-testid="stAppDeployButton"], [data-testid="stDecoration"] { display: none !important; }
+
+/* Settings: always the last thing in the left panel, at its foot. */
+[data-testid="stSidebarContent"] { display: flex; flex-direction: column; min-height: 100%; }
+[data-testid="stSidebarUserContent"] { flex: 1 0 auto; display: flex; flex-direction: column; }
+[data-testid="stSidebarUserContent"] > div, [data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] { flex: 1 0 auto; display: flex; flex-direction: column; }
+[data-testid="stSidebar"] [data-testid="stLayoutWrapper"]:has(> .st-key-settings) { margin-top: auto; flex: none; }
+.mm-pane-name { margin-top: -14px; }
+[data-testid="stPopover"] button { border-radius: 999px; border: 1px solid #E3E5E4; background: #FFFFFF; min-height: 40px; }
+/* Inside the Settings box: dark text on white, always. */
+[data-testid="stPopoverBody"] [data-testid="stCaptionContainer"] p { color: rgba(23,36,43,0.72) !important; }
+[data-testid="stPopoverBody"] [data-testid="stCaptionContainer"] { opacity: 1; }
+[data-testid="stPopoverBody"] label p { color: #17242B; font-size: 14px; font-weight: 600; }
+[data-testid="stPopoverBody"] input { color: #17242B; -webkit-text-fill-color: #17242B; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 600; }
+
+/* Page frame, title and tabs. A block that only carries styles takes no room. */
+[data-testid="stElementContainer"]:has([data-testid="stMarkdownContainer"] > style) { display: none; }
+.block-container { max-width: 1232px; padding: 32px 32px 16px !important; }
+.ccp-band h1, .rw .rw-h1 { font: 800 34px/1.1 "Plus Jakarta Sans", sans-serif; letter-spacing: -.02em; color: #17242B; margin: 0; padding: 0; }
+.ccp-band .sub, .rw-head .rw-quiet { font-size: 14px; line-height: 1.6; color: rgba(23,36,43,0.72); margin-top: 4px; }
+[data-testid="stTabs"] [role="tab"] p { font-size: 15px; font-weight: 600; }
+@media (max-width: 700px) {
+  .block-container { padding: 66px 16px 16px !important; }
+  .ccp-band h1, .rw .rw-h1 { font-size: 21.6px; }
+  [data-testid="stTabs"] [role="tablist"] { gap: 14px; }
+  /* Menu: the same button, at the right of the logo row. */
+  [data-testid="stToolbar"] > div > div:first-child { width: 100%; }
+  [data-testid="stToolbar"] > div > div:first-child > div:last-child { margin-left: auto; margin-right: 16px; }
+  [data-testid="stToolbar"] > div > div:last-child { display: none; }
+  [data-testid="stExpandSidebarButton"] { width: auto !important; min-height: 44px; padding: 4px 12px !important;
+      border: 1px solid #E3E5E4 !important; border-radius: 999px; background: #FFFFFF !important; }
+  [data-testid="stExpandSidebarButton"]::after { content: "Menu"; font-size: 14px;
+      font-weight: 700; color: #17242B; margin-left: 8px; }
+}
+
+/* mmonfar answer card: this block is the same, word for word, in every tool. */
+.ccp-answer, .rw .rw-act { display: block; background: #FFFFFF; border-width: 1.5px; border-style: solid; border-radius: 14px;
+  padding: 22px; box-shadow: none; min-height: 100%; }
+.ccp-chip, .rw-chip { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 5px 12px 5px 9px;
+  font-size: 14px; font-weight: 700; line-height: 20px; color: #17242B; white-space: nowrap; }
+.ccp-answer .headline, .rw-dir { font: 800 27px/1.14 "Plus Jakarta Sans", sans-serif; letter-spacing: -.03em; color: #17242B;
+  margin: 10px 0 16px; }
+.ccp-fact, .rw-fact { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 10px 0;
+  border-top: 1px solid #E3E5E4; font-size: 15px; line-height: 24px; color: #17242B; }
+.ccp-fact .v, .rw-fact .v { font-weight: 800; font-size: 17px; white-space: nowrap; }
+.ccp-note, .rw-ctx { font-size: 14px; line-height: 1.4; color: rgba(23,36,43,0.72); }
+.ccp-chart, .rw .rw-hero { background: #FFFFFF; border: 1px solid #E3E5E4; border-radius: 14px; padding: 20px 22px 12px; box-shadow: none; }
+.ccp-t, .rw .rw-hero .rw-t { font: 800 16px/24px "Plus Jakarta Sans", sans-serif; letter-spacing: 0; color: #17242B; }
+.ccp-chart svg, .rw-chart { display: block; margin-top: 10px; }
+@media (max-width: 700px) {
+  .ccp-answer, .rw .rw-act { padding: 16px; }
+  .ccp-answer .headline, .rw-dir { font-size: 23px; margin: 10px 0 12px; }
+  .ccp-fact, .rw-fact { padding: 9px 0; }
+  .ccp-chart, .rw .rw-hero { padding: 16px 14px 10px; }
+}
+/* end of the answer card block */

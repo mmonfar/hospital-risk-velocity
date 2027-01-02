@@ -24,10 +24,13 @@ _TONE = {  # status colour -> CSS tone letter
 }
 
 
+WORDMARK = _STATIC / "wordmark.svg"  # the same file in every mmonfar tool
+
+
 def stylesheet() -> str:
-    """The one CSS file, with the local font embedded (no CDN, no network)."""
+    """The shared page design, then this tool's own rules, with the local font embedded (no CDN, no network)."""
     font = (_STATIC / "fonts" / "PlusJakartaSans-Variable.woff2").read_bytes()
-    css = (_STATIC / "style.css").read_text(encoding="utf-8")
+    css = "".join((_STATIC / f).read_text(encoding="utf-8") for f in ("tool-page.css", "style.css"))
     label = (_STATIC / "fonts" / "SpaceGrotesk-Variable.woff2").read_bytes()
     css = css.replace("{{LABEL_FONT_B64}}", base64.b64encode(label).decode("ascii"))
     return css.replace("{{FONT_B64}}", base64.b64encode(font).decode("ascii"))
@@ -54,7 +57,7 @@ def nav_units_title_html() -> str:
 
 def header_html(scope: str) -> str:
     return (
-        '<div class="rw rw-head"><div class="rw-m rw-mobrand">mmonfar<i aria-hidden="true"></i></div>'
+        '<div class="rw rw-head">'
         f'<h1 class="rw-h1">{escape(scope)}</h1>'
         '<div class="rw-quiet"><span>Synthetic data.</span> <span>Not a medical device.</span></div></div>'
     )
@@ -241,7 +244,7 @@ def now_html(
 ) -> str:
     """The first screen: the answer on the left, the one chart on the right (laptop)."""
     z = math.nan if status.tolerance is Tolerance.NO_DATA else status.z_score
-    desktop = trend_svg(daily, ucl, z, sigma, scope, w=560, h=400, fs=14, pad=(40, 10, 12, 28))
+    desktop = trend_svg(daily, ucl, z, sigma, scope, w=560, h=378, fs=14, pad=(40, 10, 12, 28))
     return (
         f'<div class="rw rw-now">{answer}'
         f'<div class="rw-card rw-hero beside"><div class="rw-t">Harm score, {window}-day average</div>'
