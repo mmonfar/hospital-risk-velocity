@@ -4,6 +4,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [2.4.0] - 2027-01-02
+
+- Added: a Stress test tab. Eight events in made-up units, and how often the status changes, for a small and a busy unit. It shows what the page misses: after one death, 59% of small units and 78% of busy ones still look calm, because the status follows an average. Run it again with `python -m clinical_risk_dashboard.stress`. Nothing in the calculation changed.
+
 ## [2.3.2] - 2027-01-02
 
 - Fixed: after an update the hosted demo kept old code in memory; the start file now loads changed code again.

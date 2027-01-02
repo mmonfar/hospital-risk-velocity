@@ -43,9 +43,9 @@ def test_opens_on_the_unit_that_needs_attention(default_run: AppTest) -> None:
     assert default_run.radio(key="scope_nav").value == max(z, key=lambda u: z[u])
 
 
-def test_page_has_three_tabs_one_chart_and_the_rule(default_run: AppTest) -> None:
+def test_page_has_four_tabs_one_chart_and_the_rule(default_run: AppTest) -> None:
     html = page_html(default_run)
-    assert [t.label for t in default_run.tabs] == ["Now", "Causes", "Method"]
+    assert [t.label for t in default_run.tabs] == ["Now", "Causes", "Stress test", "Method"]
     assert "How the status is decided" in html
     assert 'class="trend"' in html
     assert 'class="limit"' in html

@@ -1,0 +1,105 @@
+{
+ "runs": 1000,
+ "units": {
+  "small": {
+   "nothing": {
+    "OUTSIDE": 0.035,
+    "MARGINAL": 0.054,
+    "WITHIN": 0.902,
+    "NO_DATA": 0.009
+   },
+   "death": {
+    "OUTSIDE": 0.198,
+    "MARGINAL": 0.207,
+    "WITHIN": 0.589,
+    "NO_DATA": 0.006
+   },
+   "double": {
+    "OUTSIDE": 0.248,
+    "MARGINAL": 0.182,
+    "WITHIN": 0.57,
+    "NO_DATA": 0.0
+   },
+   "worse": {
+    "OUTSIDE": 0.487,
+    "MARGINAL": 0.172,
+    "WITHIN": 0.333,
+    "NO_DATA": 0.008
+   },
+   "slow": {
+    "OUTSIDE": 0.146,
+    "MARGINAL": 0.125,
+    "WITHIN": 0.729,
+    "NO_DATA": 0.0
+   },
+   "campaign": {
+    "OUTSIDE": 0.065,
+    "MARGINAL": 0.134,
+    "WITHIN": 0.801,
+    "NO_DATA": 0.0
+   },
+   "lost": {
+    "OUTSIDE": 0.0,
+    "MARGINAL": 0.001,
+    "WITHIN": 0.655,
+    "NO_DATA": 0.344
+   },
+   "late": {
+    "OUTSIDE": 0.016,
+    "MARGINAL": 0.045,
+    "WITHIN": 0.932,
+    "NO_DATA": 0.007
+   }
+  },
+  "busy": {
+   "nothing": {
+    "OUTSIDE": 0.028,
+    "MARGINAL": 0.062,
+    "WITHIN": 0.909,
+    "NO_DATA": 0.001
+   },
+   "death": {
+    "OUTSIDE": 0.083,
+    "MARGINAL": 0.136,
+    "WITHIN": 0.78,
+    "NO_DATA": 0.001
+   },
+   "double": {
+    "OUTSIDE": 0.659,
+    "MARGINAL": 0.179,
+    "WITHIN": 0.162,
+    "NO_DATA": 0.0
+   },
+   "worse": {
+    "OUTSIDE": 0.95,
+    "MARGINAL": 0.04,
+    "WITHIN": 0.01,
+    "NO_DATA": 0.0
+   },
+   "slow": {
+    "OUTSIDE": 0.378,
+    "MARGINAL": 0.216,
+    "WITHIN": 0.406,
+    "NO_DATA": 0.0
+   },
+   "campaign": {
+    "OUTSIDE": 0.118,
+    "MARGINAL": 0.176,
+    "WITHIN": 0.706,
+    "NO_DATA": 0.0
+   },
+   "lost": {
+    "OUTSIDE": 0.0,
+    "MARGINAL": 0.0,
+    "WITHIN": 0.0,
+    "NO_DATA": 1.0
+   },
+   "late": {
+    "OUTSIDE": 0.018,
+    "MARGINAL": 0.028,
+    "WITHIN": 0.954,
+    "NO_DATA": 0.0
+   }
+  }
+ }
+}

@@ -13,7 +13,7 @@ from typing import cast
 import pandas as pd
 from risk_kinematics import StrategicStatus, Tolerance
 
-from clinical_risk_dashboard import presentation
+from clinical_risk_dashboard import presentation, stress
 
 _STATIC = Path(__file__).resolve().parent / "static"
 
@@ -283,6 +283,36 @@ def method_html(rule: list[tuple[str, str, str]]) -> str:
     return (
         '<div class="rw"><div class="rw-card"><div class="rw-t">How the status is decided</div>'
         f'<div class="rw-st">{escape(presentation.STATUS_RULE_BODY)}</div>{rows}</div></div>'
+    )
+
+
+def stress_html(stored: dict) -> str:
+    """Unusual events: in how many made-up units the status changes, a small and a busy unit."""
+    if not stored:
+        return ""
+
+    def row(event: str) -> str:
+        bars = "".join(
+            f'<div class="{unit}"><span class="rw-bar"><i style="width:{share:.0%}"></i></span>'
+            f"<b>{share:.0%}</b></div>"
+            for unit in stress.PER_DAY
+            for share in [stress.noticed(stored, unit, event)]
+        )
+        return f'<div class="rw-ev"><span>{escape(stress.EVENTS[event][0])}</span><div>{bars}</div></div>'
+
+    seen = "".join(row(e) for e in stress.EVENTS if e not in stress.CALM)
+    false = "".join(row(e) for e in stress.CALM)
+    calm = 1 - stress.noticed(stored, "small", "death")
+    return (
+        '<div class="rw"><div class="rw-card rw-stress">'
+        f'<div class="rw-t">After one death, {calm:.0%} of small units still look calm</div>'
+        '<div class="rw-st">This page watches averages. Look at every severe report yourself.</div>'
+        '<div class="rw-evk"><span><i class="small"></i>Small unit, 1 report a day</span>'
+        '<span><i class="busy"></i>Busy unit, 5 a day</span></div>'
+        f'<div class="rw-evs"><div><div class="rw-evh">It should change the status</div>{seen}</div>'
+        f'<div><div class="rw-evh">It should stay calm</div>{false}'
+        f'<div class="rw-st rw-evn">Share of {stored["runs"]:,} made-up units where the status changed. '
+        "7 day average, 2 sigma.</div></div></div></div></div>"
     )
 
 

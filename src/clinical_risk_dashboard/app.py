@@ -17,7 +17,7 @@ import pandas as pd
 import streamlit as st
 from risk_kinematics import Tolerance, calculate_risk_kinetics, classify
 
-from clinical_risk_dashboard import presentation, view
+from clinical_risk_dashboard import presentation, stress, view
 from clinical_risk_dashboard.sample_data import generate_incidents
 
 st.set_page_config(page_title="Risk early warning", page_icon="◼", layout="wide")
@@ -139,7 +139,7 @@ hot_unit, hot_category = presentation.hotspot(df_f)
 with head_l:
     show(view.header_html(scope_title))
 
-now, causes, method = st.tabs(["Now", "Causes", "Method"])
+now, causes, stress_tab, method = st.tabs(["Now", "Causes", "Stress test", "Method"])
 with now:
     answer = view.answer_html(
         n_reports=len(df_f),
@@ -173,6 +173,8 @@ first, last = start_date, end_date
 period_text = f"{first.day} {first:%b} to {last.day} {last:%b}" if not df_f.empty else "no days"
 with causes:
     show(view.causes_html(shares=shares, scope=scope_title, period_text=period_text))
+with stress_tab:
+    show(view.stress_html(stress.load()))
 with method:
     show(view.method_html(presentation.status_rule_rows()))
     show(view.footer_html())
