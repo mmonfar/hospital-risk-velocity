@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from risk_kinematics import Tolerance, calculate_risk_kinetics, classify, missing_days
+from risk_kinematics import Tolerance, calculate_risk_kinetics, classify, kinetics, missing_days
 
 START = pd.Timestamp("2026-01-01")  # a Thursday
 
@@ -106,8 +106,49 @@ def test_a_log_with_no_gap_is_judged_as_before(window: int):
     assert s.missing is None
     assert s.tolerance is Tolerance.WITHIN
 
+
 def test_known_limit_two_gaps_in_a_three_week_log():
     """Stated in the README: an older short gap hides a newer one only while the log is short."""
     base = [3, 2, 4] * 40
     assert judge(base[:6] + [0] * 2 + base[:10] + [0] * 3)[1].missing is None
     assert judge(base + [0] * 2 + base[:10] + [0] * 3)[1].missing is not None
+
+
+def test_the_chance_of_one_gap_by_hand():
+    """Three weeks. Empty: day 1 (weekday 1) and the gap, days 15 and 16 (weekdays 1 and 2).
+    All days left: (1 + 0.5) / (19 + 1) = 0.075.
+    Weekday 1: (1 + 2 * 0.075) / (2 + 2) = 0.2875. Weekday 2: (0 + 0.15) / 4 = 0.0375."""
+    weekday = np.tile(np.arange(7), 3)
+    empty = np.isin(np.arange(21), [1, 15, 16])
+    use = ~np.isin(np.arange(21), [15, 16])
+    assert kinetics._chance((15, 16), empty, weekday, use) == pytest.approx(0.2875 * 0.0375)
+
+
+def test_history_starts_on_the_day_of_the_first_report(monkeypatch: pytest.MonkeyPatch):
+    daily, _ = judge([0] * 5 + [3] * 20 + [0] * 3)
+    seen: list[np.ndarray] = []
+
+    def spy(run, empty, weekday, use):
+        seen.append(use.copy())
+        return 1.0
+
+    monkeypatch.setattr(kinetics, "_chance", spy)
+    missing_days(daily, 7)
+    assert len(seen) == 1  # the quiet days before the first report are not judged
+    assert np.flatnonzero(seen[0]).tolist() == list(range(5, 25))
+
+
+def test_a_gap_exactly_at_the_limit_is_not_called_lost(monkeypatch: pytest.MonkeyPatch):
+    daily, _ = judge([3] * 20 + [0] * 3)
+    assert kinetics.GAP_CHANCE == 0.001
+    monkeypatch.setattr(kinetics, "_chance", lambda *_: 0.001)
+    assert missing_days(daily, 7) is None
+    monkeypatch.setattr(kinetics, "_chance", lambda *_: 0.000999)
+    assert missing_days(daily, 7) == (day(20), day(22))
+
+
+def test_a_log_too_short_to_judge_has_no_score():
+    _, s = judge([3, 2, 4])
+    assert s.tolerance is Tolerance.NO_DATA
+    assert s.z_score == 0.0
+    assert kinetics.CONFIDENCE_BY_SIGMA == {1: "68%", 2: "95%", 3: "99.7%"}
