@@ -84,6 +84,7 @@ The page opens on the unit with the highest risk. Each card says in words what i
 - The latest complete day is the one judged; periods shorter than 3 x window days return *No data*.
 - Lost reports are noticed only in units that report often. In 400 simulated units per row with 4 of the last 5 days lost after the report rate had doubled, the status still read *Within tolerance* in none at 3 or more reports a day, in 4% at 2 a day and in 97% at 1 a day. A whole lost week at 1 a day was noticed in 80%. In a unit open on weekdays only, a lost working week at 1 a day was noticed in 25%, and in all of them from 2 a day. With nothing lost, *No data* appeared wrongly in up to 1.5% of units. Single lost reports are never noticed, and in a log shorter than about four weeks two gaps close together can hide each other.
 - Near-zero variation gives an unstable z-score.
+- **Very few reports can look like lost days.** In a unit with very few reports, the dashboard can say that days are missing when none are. In simulated steady units (90 days, 400 logs each) this happened in 23% of logs with 0.05 reports a day, 2% with 0.2, and 0.5% with 0.5 or 1.0. Check the log before acting on that message.
 
 ## Project layout
 

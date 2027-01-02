@@ -4,6 +4,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+- README: in a unit with very few reports the dashboard can wrongly say that days are missing; the measured rates are under Limitations.
+
 ## [2.4.1] - 2027-01-02
 
 - Fixed: with a period of 30 or 60 days, a run of lost days that started before the period was not noticed, so the unit could read as calm. Lost days are now looked for in the whole log, also for a unit with no report at all in the period, which was not named on the whole-hospital card. `classify` takes it as the new optional argument `history`.
