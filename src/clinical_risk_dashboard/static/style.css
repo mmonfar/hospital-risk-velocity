@@ -71,10 +71,10 @@
 .rw-quiet{font-size:14px;color:var(--rw-mute);margin-top:4px}
 .rw-mobrand{font-weight:800;font-size:22px;letter-spacing:-.04em;color:var(--rw-ink);margin-bottom:6px}
 .rw-mobrand i{color:var(--rw-teal);font-style:normal}
-.rw-act{border-left:4px solid var(--rw-teal);display:flex;flex-direction:column;gap:12px}
-.rw-act.w{border-left-color:var(--rw-amber)}
-.rw-act.r{border-left-color:var(--rw-red)}
-.rw-act.n{border-left-color:var(--rw-mute)}
+.rw-act{border:1.5px solid var(--rw-teal);display:flex;flex-direction:column;gap:12px}
+.rw-act.w{border-color:var(--rw-amber)}
+.rw-act.r{border-color:var(--rw-red)}
+.rw-act.n{border-color:var(--rw-mute)}
 .rw-chip{align-self:flex-start;font-weight:800;font-size:14px;letter-spacing:.08em;padding:4px 10px;border-radius:99px;display:flex;gap:6px;align-items:center}
 .rw-chip i{width:7px;height:7px;border-radius:50%}
 .rw-chip.t{background:var(--rw-teal-tint);color:var(--rw-teal-ink)}.rw-chip.t i{background:var(--rw-teal)}
