@@ -24,9 +24,9 @@
 [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding: 0; }
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 10px; }
 .mm-pane-name, [data-testid="stSidebarNav"]::before { display: block; padding: 0 12px 14px;
-  font: 600 14px/20px "Plus Jakarta Sans", sans-serif; letter-spacing: 0; color: #5B6B73; }
+  font: 600 14px/20px "Plus Jakarta Sans", sans-serif; letter-spacing: 0; color: rgba(23,36,43,0.72); }
 .mm-pane-label { padding: 0 12px 14px; font: 700 14px/20px "Space Grotesk", "Plus Jakarta Sans", sans-serif;
-  letter-spacing: .1em; text-transform: uppercase; color: #5F6E75; }
+  letter-spacing: .1em; text-transform: uppercase; color: rgba(23,36,43,0.72); }
 [data-testid="stSidebar"] [role="radiogroup"], [data-testid="stSidebarNavItems"] { display: flex; flex-direction: column;
   gap: 2px; padding: 0; margin: 0; }
 [data-testid="stSidebar"] [data-testid="stRadio"], [data-testid="stSidebar"] [data-testid="stRadio"] > div,
@@ -36,8 +36,8 @@
 [data-testid="stSidebar"] [data-testid="stRadioOption"], [data-testid="stSidebarNavLink"] { box-sizing: border-box;
   width: 100%; height: auto; min-height: 36px; margin: 0; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
 [data-testid="stSidebar"] [data-testid="stRadioOption"] p, [data-testid="stSidebarNavLink"] span { font-size: 14px;
-  font-weight: 600; line-height: 20px; color: #5B6B73; }
-[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover, [data-testid="stSidebarNavLink"]:hover { background: #F1F2F1; }
+  font-weight: 600; line-height: 20px; color: rgba(23,36,43,0.72); }
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover, [data-testid="stSidebarNavLink"]:hover { background: rgba(23,36,43,0.06); }
 [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"],
 [data-testid="stSidebarNavLink"][aria-current="page"] { background: #E4EFEB; }
 [data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p,
