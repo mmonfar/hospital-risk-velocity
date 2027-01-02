@@ -26,7 +26,9 @@ def test_silent_unit_is_judged_on_the_last_day_of_the_period():
     assert k.daily["Date"].iloc[-1] == END
     assert len(k.daily) == 90
     assert k.daily["smooth"].iloc[-1] == 0
-    assert s.tolerance is Tolerance.WITHIN
+    # Not Outside, as its last report would say; and 25 silent days are not called normal.
+    assert s.tolerance is Tolerance.NO_DATA
+    assert s.missing == (START + pd.Timedelta(days=65), END)
 
 
 def test_without_a_period_the_series_still_runs_from_first_to_last_report():

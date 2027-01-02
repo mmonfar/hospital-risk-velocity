@@ -37,7 +37,8 @@ STATUS_RULE_BODY = (
     "is checked too. If the trend line has gone up every day for the last {days} days, the "
     "status is at least Marginal variance, even when the latest average looks normal. "
     "A rising trend never lowers an alert. A rise that lasts for weeks becomes part of the "
-    "normal range and can stop showing."
+    "normal range and can stop showing. If the unit has no reports for more days in a row than "
+    "chance explains, the status is No data: the reports may be missing."
 )
 STATUS_RULE = "How the status is decided: " + STATUS_RULE_BODY
 
@@ -79,6 +80,9 @@ def status_view(status: StrategicStatus) -> StatusView:
     elif t is Tolerance.WITHIN:
         colour = TEAL
         directive = "Stable: risk is within normal historical variation."
+    elif status.missing:
+        colour = INK_2
+        directive = "Check that the reports arrived. Do not read this as a quiet unit."
     else:
         colour = INK_2
         directive = "No complete days in this period. Widen the date range."
@@ -133,14 +137,15 @@ def _direction(value: float, up: str, down: str, flat: str) -> str:
     return flat
 
 
-def momentum_lines(daily: pd.DataFrame, window: int) -> MomentumLines:
+def momentum_lines(daily: pd.DataFrame, window: int, no_data: bool = False) -> MomentumLines:
     """Latest day (acceleration) and the ``window``-day trend (velocity), from the engine.
 
     The two can differ: risk can still be rising over the window while the latest day eases
     off. Both are always shown, so the card never reads "all clear" next to a rising chart.
+    With ``no_data`` (the status is NO_DATA) neither is shown: lost reports look like a fall.
     """
     complete = daily.dropna()
-    if complete.empty:
+    if complete.empty or no_data:
         return MomentumLines("Latest day: n/a", f"{window}-day trend: n/a", INK_2)
     last = complete.iloc[-1]
     day = _direction(float(last["acceleration"]), "up", "down", "steady")
@@ -155,23 +160,38 @@ def momentum_lines(daily: pd.DataFrame, window: int) -> MomentumLines:
     return MomentumLines(f"Latest day: {day}", f"{window}-day trend: {trend}", colour)
 
 
+def _missing_text(status: StrategicStatus) -> str:
+    """The lost days in words (No reports from 3 to 6 Apr), or "" when nothing looks lost."""
+    if status.missing is None:
+        return ""
+    a, b = status.missing
+    first = f"{a.day}" if (a.year, a.month) == (b.year, b.month) else f"{a.day} {a:%b}"
+    return f"No reports from {first} to {b.day} {b:%b}"
+
+
 def status_reason(status: StrategicStatus, sigma: float) -> str:
     """One plain line: why the status is what it is (states the trend rule when it applied)."""
     t = status.tolerance
+    gap = _missing_text(status)
+    note = f" {gap}: some may be missing." if gap else ""
     if t is Tolerance.NO_DATA:
+        if gap:
+            return f"{gap}: too many days in a row to be chance in this unit."
         return "Not enough complete days in this period."
     if t is Tolerance.OUTSIDE:
-        return f"The latest average is above the {sigma:g} σ limit."
+        return f"The latest average is above the {sigma:g} σ limit.{note}"
     if t is Tolerance.MARGINAL:
         if status.z_score > sigma * 0.7:
-            return f"The latest average is within 30% of the {sigma:g} σ limit."
-        return f"Raised by the trend: it rose {TREND_RUN_DAYS} days in a row."
+            return f"The latest average is within 30% of the {sigma:g} σ limit.{note}"
+        return f"Raised by the trend: it rose {TREND_RUN_DAYS} days in a row.{note}"
     return "The latest average is inside the normal range."
 
 
 def headline(status: StrategicStatus, sigma: float, scope: str) -> str:
     """The hero card title: what the chart shows, in words, from the engine status."""
     t = status.tolerance
+    if t is Tolerance.NO_DATA and status.missing:
+        return f"Reports in {scope} look missing"
     if t is Tolerance.NO_DATA:
         return f"Not enough days to judge risk in {scope}"
     if t is Tolerance.OUTSIDE:

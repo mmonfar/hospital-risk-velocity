@@ -39,6 +39,13 @@ def sigma_text(z: float) -> str:
     return "n/a" if not math.isfinite(z) else f"{z:.2f}"
 
 
+def status_sigma(status: StrategicStatus) -> str:
+    """The unit's sigma with its sign, "n/a" when there is no data to judge."""
+    if status.tolerance is Tolerance.NO_DATA:
+        return "n/a"
+    return f"{sigma_text(status.z_score)} σ"
+
+
 def nav_views_html() -> str:
     return (
         '<div class="rw"><div class="rw-navh">Views</div>'
@@ -86,7 +93,7 @@ def kpis_html(
     else:
         cls = "w" if status.tolerance is Tolerance.MARGINAL else "t"
         delta = f'<span class="rw-delta {cls}">{sigma - z:.2f} σ to limit</span>'
-    unit_sigma = "n/a" if no_data else f"{sigma_text(z)} σ"
+    unit_sigma = status_sigma(status)
     cards = [
         _kpi(
             "Incident reports",
@@ -238,12 +245,12 @@ def hero_action_html(
     hot_category: str,
     chart_note: str,
 ) -> str:
-    z = status.z_score
+    z = math.nan if status.tolerance is Tolerance.NO_DATA else status.z_score
     t = tone(view.colour)
     chip = {"r": "ALERT", "w": "WATCH", "t": "STABLE"}.get(t, "NO DATA")
     head = presentation.headline(status, sigma, scope)
     desktop = trend_svg(daily, ucl, z, sigma, scope, w=760, h=300, fs=14, pad=(42, 18, 16, 30))
-    phone = trend_svg(daily, ucl, z, sigma, scope, w=340, h=230, fs=14, pad=(32, 10, 12, 28))
+    phone = trend_svg(daily, ucl, z, sigma, scope, w=340, h=230, fs=14, pad=(40, 10, 12, 28))
     driver = (
         f"Primary driver: <b>{escape(hot_category)}</b> in <b>{escape(hot_unit)}</b>."
         if hot_unit != "N/A"

@@ -14,7 +14,7 @@ from typing import cast
 
 import pandas as pd
 import streamlit as st
-from risk_kinematics import calculate_risk_kinetics, classify
+from risk_kinematics import Tolerance, calculate_risk_kinetics, classify
 
 from clinical_risk_dashboard import presentation, view
 from clinical_risk_dashboard.sample_data import generate_incidents
@@ -99,10 +99,12 @@ in_period = cast(pd.DataFrame, df[df["Date"] >= start_date])
 # ── Left nav: units with their sigma now (engine, same period, window and tolerance) ──────
 def _nav_label(scope: str) -> str:
     s = _scope_of(in_period, scope, window, sigma, start_date)
-    dot = {presentation.RED: ":red", presentation.AMBER: ":orange"}.get(
-        presentation.status_view(s).colour, ":primary"
-    )
-    return f"{dot}[●]  {scope}   :gray[{view.sigma_text(s.z_score)} σ]"
+    dot = {
+        presentation.RED: ":red",
+        presentation.AMBER: ":orange",
+        presentation.INK_2: ":gray",  # no data: never the calm colour
+    }.get(presentation.status_view(s).colour, ":primary")
+    return f"{dot}[●]  {scope}   :gray[{view.status_sigma(s)}]"
 
 
 with st.sidebar:
@@ -130,7 +132,9 @@ status = classify(kinetics.daily, kinetics.mean, kinetics.std, sigma, window)
 
 status_v = presentation.status_view(status)
 reason = presentation.status_reason(status, sigma)
-momentum = presentation.momentum_lines(kinetics.daily, window)
+momentum = presentation.momentum_lines(
+    kinetics.daily, window, status.tolerance is Tolerance.NO_DATA
+)
 hot_unit, hot_category = presentation.hotspot(df_f)
 
 with head_l:

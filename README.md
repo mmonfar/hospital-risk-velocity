@@ -40,7 +40,7 @@ python -m venv .venv
 
 Everything installs from PyPI (numpy, pandas, streamlit). The theme and its font are bundled, so the app needs no other folder or external service.
 
-## What it looks like (v2.2.0)
+## What it looks like (v2.3.0)
 Desktop (1440 px):
 
 ![Risk early warning dashboard, desktop view](docs/screenshots/app_v2_1440.png)
@@ -58,7 +58,8 @@ The page opens on the unit with the highest risk. Each card says in words what i
 3. **Velocity and acceleration.** The daily score is smoothed with a trailing moving average over the chosen window `w` (no line before a full window; trailing is a choice by logic, not from a source). Velocity is the difference of the smoothed series over `w` days divided by `w`; acceleration is the same operation on velocity. The first 3 x `w` days have no complete row, so a shorter period reads *No data*.
 4. **Control limit and status.** Mean and standard deviation are taken from the daily scores over the selected period. The limit for the `w`-day average is mean + sigma x sd / sqrt(`w`) (our algebra from NIST/SEMATECH e-Handbook 6.3.2.4 and SAS/QC EWMACHART; at 7 days and 2 sigma that is mean + 0.76 daily sd). The latest complete smoothed value gives a z-score on that same scale, so the chart line is over the limit exactly when z is above sigma: above the chosen sigma is *Outside tolerance*, above 0.7 x sigma is *Marginal variance*, otherwise *Within tolerance*.
 5. **Rising-trend rule.** If the smoothed trend line rose on each of the last 6 days, a status that would read *Within tolerance* is raised to *Marginal variance*. The trend can raise a status to Marginal only; it never lowers a status and never overrides *Outside tolerance*. The 6-day run is a run-chart convention from general statistical process control practice. It is not yet tied to a published source.
-6. **Momentum card.** The latest complete day's acceleration is labelled *Increasing* above +0.01, *Decreasing* below -0.01 and *Flat* in between. This is a display cut-off. The card states that it describes the latest day and shows the 6-day trend state next to it.
+6. **Lost reports.** A day with no report counts as zero, so reports lost in an export would look like a calm unit. When the latest average rests on a run of empty days that the unit's own share of empty days would give less than 1 time in 1,000, *Within tolerance* becomes *No data* and the page names the days. A warning is never removed.
+7. **Momentum card.** The latest complete day's acceleration is labelled *Increasing* above +0.01, *Decreasing* below -0.01 and *Flat* in between. This is a display cut-off. The card states that it describes the latest day and shows the 6-day trend state next to it.
 
 ## Parameters
 
@@ -69,6 +70,7 @@ The page opens on the unit with the highest risk. Each card says in words what i
 | Tolerance mode | 1, 2 or 3 sigma (68%, 95%, 99.7%; default 2) | page selector | User input; normal-curve labels, not false-alarm rates |
 | Marginal band | above 0.7 x sigma | `risk_kinematics.kinetics` | Convention, not sourced |
 | Rising-trend run | 6 consecutive rising days | `TREND_RUN_DAYS` | Used in published run-chart rules (Carey: 6 or more), but [Anhøj 2015](https://doi.org/10.1371/journal.pone.0121349) finds trend tests add false alarms and little else |
+| Lost-report run | chance below 1 in 1,000 | `GAP_CHANCE` | Our own choice, no source found; measured in [`docs/evidence/lost_days.py`](docs/evidence/lost_days.py) |
 | Momentum cut-off | +/- 0.01 acceleration | `presentation.MOMENTUM_DEADBAND` | Display threshold |
 | Synthetic data | seed 7, 90 days, about 5.5 reports a day plus a 14-day surge | `sample_data` | Synthetic |
 
@@ -79,6 +81,7 @@ The page opens on the unit with the highest risk. Each card says in words what i
 - A single daily total is sensitive to reporting volume: more reporting (not more harm) raises the score. Reporting culture is not modelled.
 - Mean and standard deviation come from the selected period itself, so a rise that lasts becomes the new normal and stops showing. In a simulated ward (90 days, 2 reports a day, 2 sigma) where reports tripled and stayed there, the status read *Outside tolerance* in 81% of runs after 14 days, 50% after 30 days and 12% after 60 days; for a doubling 39%, 24% and 9% ([`docs/evidence/lasting_rise.py`](docs/evidence/lasting_rise.py)). "Within tolerance" does not mean that the level is acceptable.
 - The latest complete day is the one judged; periods shorter than about 2 x window days return *No data*.
+- Lost reports are noticed only in units that report often. In 400 simulated units per row with 4 of the last 5 days lost, the status was not *Within tolerance* in all of them at 3 and 8 reports a day and in 95% at 2 a day, but it still read *Within tolerance* in 96% at 1 a day; there a whole lost week was noticed in 64%. With nothing lost, *No data* appeared wrongly in less than 1% of units. Single lost reports are never noticed.
 - Near-zero variation gives an unstable z-score.
 
 ## Project layout

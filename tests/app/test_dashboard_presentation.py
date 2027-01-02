@@ -4,7 +4,7 @@ from typing import cast
 
 import pandas as pd
 import pytest
-from clinical_risk_dashboard import presentation
+from clinical_risk_dashboard import presentation, view
 from clinical_risk_dashboard.sample_data import UNITS, generate_incidents
 from risk_kinematics import StrategicStatus, Tolerance, calculate_risk_kinetics, classify
 
@@ -117,3 +117,26 @@ def test_ward_with_rising_trend_shows_trend_on_momentum_card() -> None:
         status = classify(k.daily, k.mean, k.std, 2, 7)
         view = presentation.momentum_view(k.daily, status.rising_trend)
         assert ("Trend: rising" in view.context) == status.rising_trend
+
+
+def _lost(tolerance: Tolerance) -> StrategicStatus:
+    days = (pd.Timestamp("2026-04-03"), pd.Timestamp("2026-04-06"))
+    return StrategicStatus(-1.9, tolerance, "95%", missing=days)
+
+
+def test_lost_reports_are_named_and_never_shown_as_calm():
+    s = _lost(Tolerance.NO_DATA)
+    assert "No reports from 3 to 6 Apr" in presentation.status_reason(s, 2)
+    assert presentation.headline(s, 2, "CICU") == "Reports in CICU look missing"
+    assert "Check that the reports arrived" in presentation.status_view(s).directive
+    k = calculate_risk_kinetics(generate_incidents(), 7, 2)
+    lines = presentation.momentum_lines(k.daily, 7, no_data=True)
+    assert "n/a" in lines.day and "n/a" in lines.trend
+    assert lines.colour == presentation.INK_2
+    assert view.status_sigma(s) == "n/a"
+
+
+def test_an_alert_with_lost_days_keeps_the_alert_and_names_the_days():
+    reason = presentation.status_reason(_lost(Tolerance.OUTSIDE), 2)
+    assert reason.startswith("The latest average is above")
+    assert "No reports from 3 to 6 Apr" in reason

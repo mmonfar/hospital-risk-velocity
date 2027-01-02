@@ -4,6 +4,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [2.3.0] - 2027-01-02
+
+- Changed: whole days of lost reports no longer read as a calm unit. When the latest average rests on a run of empty days too long to be chance for that unit, *Within tolerance* becomes *No data* and the page names the days. *Marginal* and *Outside* are kept, with the days named. Works for units with about 2 reports a day or more; see the limits in the README. If you call `classify` yourself, `daily` must now hold `Date` and `raw_level`, and the result has a new field, `missing`.
+- Changed: with *No data*, the unit list, the chart and the Momentum card show "n/a" instead of a number.
+- Fixed: on a phone the top number of the chart scale lost its first digit ("00" for "100").
+- Boxes on the page have an even border.
+- Tests: the marginal line, the six-day trend, the sigma limit and the longest log are pinned.
+
 ## [2.2.0] - 2026-12-31
 
 The engine now carries the same version number as the page. If you used the engine on your own incident log, run it again: earlier versions could lose reports without a message.

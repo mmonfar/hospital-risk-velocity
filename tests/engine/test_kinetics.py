@@ -118,7 +118,7 @@ def test_status_and_chart_cannot_disagree(window: int, sigma: int, seed: int) ->
 
 def _status(latest: float, sigma: float = 2) -> Tolerance:
     """Status of a flat line ending at ``latest``. Mean 0, daily sd 2, window 4: one limit sd is 1."""
-    daily = pd.DataFrame({"smooth": [latest] * 8, "velocity": 0.0, "acceleration": 0.0})
+    daily = pd.DataFrame({"smooth": [latest] * 8, "velocity": 0.0, "acceleration": 0.0, "raw_level": 1.0})
     return classify(daily, 0.0, 2.0, sigma, 4).tolerance
 
 

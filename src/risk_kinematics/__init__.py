@@ -2,6 +2,7 @@
 
 from risk_kinematics.harm import HARM_LEVELS, HARM_ORDINAL, HARM_WEIGHTS, add_harm_scores
 from risk_kinematics.kinetics import (
+    GAP_CHANCE,
     TREND_RUN_DAYS,
     KineticSeries,
     StrategicStatus,
@@ -9,11 +10,13 @@ from risk_kinematics.kinetics import (
     calculate_risk_kinetics,
     classify,
     has_rising_trend,
+    missing_days,
 )
 
-__version__ = "2.2.0"
+__version__ = "2.3.0"
 
 __all__ = [
+    "GAP_CHANCE",
     "TREND_RUN_DAYS",
     "HARM_LEVELS",
     "HARM_ORDINAL",
@@ -25,4 +28,5 @@ __all__ = [
     "calculate_risk_kinetics",
     "classify",
     "has_rising_trend",
+    "missing_days",
 ]

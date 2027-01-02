@@ -4,7 +4,7 @@ The arithmetic is pinned by tests. Presentation (status colours, emoji, alert co
 the dashboard.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from typing import cast
 
@@ -19,6 +19,10 @@ Anhoej 2015 (doi 10.1371/journal.pone.0121349), who reports that trend tests do 
 shifts and add false alarms. Our own simulation is in docs/evidence/rule_check.py. It is judged on the same
 smoothed "Trend" line the dashboard chart draws, so the status can never contradict the chart.
 """
+
+GAP_CHANCE = 0.001
+"""A run of empty days less likely than this is read as lost reports, not as a quiet spell.
+Our own choice, not from a source. Measured in docs/evidence/lost_days.py."""
 
 CONFIDENCE_BY_SIGMA: dict[float, str] = {1: "68%", 2: "95%", 3: "99.7%"}
 
@@ -50,6 +54,9 @@ class StrategicStatus:
     """Label for sigma. Values outside 1-3 fall back to "95%"."""
     rising_trend: bool = False
     """True when the trend line rose every day for the last ``TREND_RUN_DAYS`` days."""
+    missing: tuple[pd.Timestamp, pd.Timestamp] | None = None
+    """First and last day of a run of empty days that looks like lost reports, if the
+    latest average rests on it. Then the status is never WITHIN."""
 
 
 MAX_SPAN = pd.Timedelta(days=20 * 366)
@@ -146,6 +153,43 @@ def calculate_risk_kinetics(
     )
 
 
+def missing_days(daily: pd.DataFrame, window: int) -> tuple[pd.Timestamp, pd.Timestamp] | None:
+    """The longest run of empty days that touches the last ``window`` days, when it is too long
+    to be chance; otherwise None.
+
+    The unit's own share of empty days outside the run is taken as the chance of an empty day
+    (half a day is added, so a unit with no empty day has a small chance, not zero). A run of
+    ``n`` days is too long when that share to the power ``n`` is below ``GAP_CHANCE``. Empty
+    weekends raise the share, so they do not count as lost. Days are taken as independent.
+    One empty day is never enough. A unit with few reports can lose days without being noticed.
+    """
+    empty = (daily["raw_level"] == 0).to_numpy()
+    total = len(empty)
+    best: tuple[int, int] | None = None
+    i = 0
+    while i < total:
+        if not empty[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < total and empty[j + 1]:
+            j += 1
+        if j >= total - window and (best is None or j - i > best[1] - best[0]):
+            best = (i, j)
+        i = j + 1
+    if best is None:
+        return None
+    run = best[1] - best[0] + 1
+    rest = total - run
+    if run < 2 or rest == 0:
+        return None
+    share = (int(empty.sum()) - run + 0.5) / (rest + 1)
+    if share**run >= GAP_CHANCE:
+        return None
+    dates = daily["Date"]
+    return pd.Timestamp(dates.iloc[best[0]]), pd.Timestamp(dates.iloc[best[1]])
+
+
 def classify(
     daily: pd.DataFrame, mean: float, std: float, sigma: float, window: int
 ) -> StrategicStatus:
@@ -162,6 +206,10 @@ def classify(
     line rose on each of the last ``TREND_RUN_DAYS`` days, a ward whose latest day is within
     normal variation is reported as MARGINAL, not WITHIN. The trend can only raise the
     status to MARGINAL; it never lowers one, and never overrides OUTSIDE.
+
+    Lost reports: when ``missing_days`` finds a run of empty days under the latest average,
+    the status is NO_DATA instead of WITHIN. MARGINAL and OUTSIDE stay, with the dates in
+    ``missing``: a warning is never hidden. ``daily`` must hold ``Date`` and ``raw_level``, as ``calculate_risk_kinetics`` gives.
     """
     confidence = CONFIDENCE_BY_SIGMA.get(sigma, "95%")
     complete = daily.dropna()
@@ -181,9 +229,15 @@ def classify(
     rising = has_rising_trend(daily)
     if rising and tolerance is Tolerance.WITHIN:
         tolerance = Tolerance.MARGINAL
-    return StrategicStatus(
+    status = StrategicStatus(
         z_score=z, tolerance=tolerance, confidence=confidence, rising_trend=rising
     )
+    missing = missing_days(daily, window)
+    if missing is None:
+        return status
+    if tolerance is Tolerance.WITHIN:
+        tolerance = Tolerance.NO_DATA
+    return replace(status, tolerance=tolerance, missing=missing)
 
 
 def has_rising_trend(daily: pd.DataFrame, run_days: int = TREND_RUN_DAYS) -> bool:

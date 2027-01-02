@@ -27,7 +27,7 @@ Dashboard `clinical_risk_dashboard`:
 1. Status is derived only by `risk_kinematics`; the dashboard filters and displays.
 2. Above the chosen sigma is Outside tolerance; above 0.7 x sigma is Marginal variance; otherwise Within tolerance (README, "The method in brief").
 3. A rising trend over the last 6 days can raise Within tolerance to Marginal variance; it never lowers a status and never overrides Outside tolerance.
-4. A period too short for a full window reads No data.
+4. A period too short for a full window reads No data. So does a unit whose latest average rests on a run of empty days too long to be chance; a warning (Marginal or Outside) is kept and names the days.
 5. Every page states: synthetic data, not a medical device.
 6. The mmonfar wordmark has an empty square element, and the brand linter finds 0 issues (product gate).
 

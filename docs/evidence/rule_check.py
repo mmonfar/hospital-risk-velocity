@@ -134,7 +134,10 @@ def prove(units: int = 20) -> int:
                 else:
                     s = classify(k.daily, mean, std, SIGMA, WINDOW)
                     require(s.rising_trend == trend, (u, i, name, "trend"))
-                    require(s.tolerance is tolerance(z, trend), (u, i, name, s.z_score, z))
+                    want = tolerance(z, trend)
+                    if s.missing and want is Tolerance.WITHIN:  # lost-days rule, 2.3.0: no flag
+                        want = Tolerance.NO_DATA
+                    require(s.tolerance is want, (u, i, name, s.z_score, z))
                 done += 1
     return done
 
