@@ -4,6 +4,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+## [2.3.1] - 2027-01-02
+
 - Changed: the alert line says "Go and look now" instead of "Intervene now": an alarm asks for a look, it does not prove a cause.
 
 ## [2.3.0] - 2027-01-02
