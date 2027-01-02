@@ -236,9 +236,12 @@ def classify(
     ``daily`` must hold ``Date`` and ``raw_level``, as ``calculate_risk_kinetics`` gives.
     """
     confidence = CONFIDENCE_BY_SIGMA.get(sigma, "95%")
+    missing = missing_days(daily if history is None else history, window)
     complete = daily.dropna()
-    if complete.empty:
-        return StrategicStatus(z_score=0.0, tolerance=Tolerance.NO_DATA, confidence="N/A")
+    if complete.empty:  # also a unit with no report at all in the period: still name the gap
+        return StrategicStatus(
+            z_score=0.0, tolerance=Tolerance.NO_DATA, confidence="N/A", missing=missing
+        )
 
     latest = float(complete.iloc[-1]["smooth"])
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -256,7 +259,6 @@ def classify(
     status = StrategicStatus(
         z_score=z, tolerance=tolerance, confidence=confidence, rising_trend=rising
     )
-    missing = missing_days(daily if history is None else history, window)
     if missing is None:
         return status
     if tolerance is Tolerance.WITHIN:

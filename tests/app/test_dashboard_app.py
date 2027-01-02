@@ -135,3 +135,23 @@ def test_lost_days_before_the_30_day_view_are_named(monkeypatch: pytest.MonkeyPa
     html = page_html(run(at))
     st.cache_data.clear()
     assert "25 Feb" in html and "29 Mar" in html
+
+
+@pytest.mark.parametrize("period", ["30 days", "60 days", "90 days"])
+def test_a_unit_silent_for_the_whole_period_is_named(
+    monkeypatch: pytest.MonkeyPatch, period: str
+) -> None:
+    """NICU sends nothing after 24 Feb: the 30-day view holds none of its reports."""
+    full = generate_incidents(seed=0, surge_days=0)
+    log = full[(full["Unit"] != "NICU") | (full["Date"] < pd.Timestamp("2025-02-25"))]
+    monkeypatch.setattr("clinical_risk_dashboard.sample_data.generate_incidents", lambda: log)
+    st.cache_data.clear()
+    at = run()
+    at.radio(key="scope_nav").set_value("Whole hospital")
+    at.selectbox(key="period").set_value(period)
+    whole = page_html(run(at))
+    at.radio(key="scope_nav").set_value("NICU")
+    unit = page_html(run(at))
+    st.cache_data.clear()
+    assert "Reports look missing in NICU." in whole
+    assert "No reports from 25 Feb to 31 Mar" in unit
