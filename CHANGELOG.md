@@ -9,6 +9,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 - Fixed: with a period of 30 or 60 days, a run of lost days that started before the period was not noticed, so the unit could read as calm. Lost days are now looked for in the whole log, also for a unit with no report at all in the period, which was not named on the whole-hospital card. `classify` takes it as the new optional argument `history`.
 - README: a period needs 3 x window days, not about 2.
 - Changed: the logo square has its brand size, and the left panel has the same style as the cardiac planner.
+- Changed: on a phone the page shows one thing at a time. The answer fits the screen without scrolling and the chart has its own tab. On a laptop they stay side by side.
+- Changed: nothing moves when you change tab, and the answer card has the same style as the cardiac planner.
 
 ## [2.4.0] - 2027-01-02
 

@@ -80,8 +80,8 @@ def icon(name: str) -> str:
 
 def _fact(name: str, value: str, label: str) -> str:
     return (
-        f'<div class="rw-fact">{icon(name)}<div><div class="rw-fv">{escape(value)}</div>'
-        f'<div class="rw-fl">{escape(label)}</div></div></div>'
+        f'<div class="rw-fact">{icon(name)}<span>{escape(label)}</span>'
+        f'<span class="v">{escape(value)}</span></div>'
     )
 
 
@@ -102,21 +102,22 @@ def answer_html(
     chip = {"r": "Alert", "w": "Watch", "t": "Stable"}.get(t, "")
     label = view.label.capitalize()
     way = next((k for w, k in (("rising", "up"), ("falling", "down")) if w in momentum.trend), "flat")
+    trend_name, trend_word = momentum.trend.split(": ")  # "7-day trend: rising"
     facts = []
     if status.tolerance is not Tolerance.NO_DATA:
         facts = [
-            _fact("distance", status_sigma(status), f"Limit: {sigma:g}\u00a0σ"),
-            _fact(way, momentum.trend, momentum.day),
+            _fact("distance", status_sigma(status), f"Now (limit {sigma:g}\u00a0σ)"),
+            _fact(way, trend_word, f"{trend_name} ({momentum.day.lower()})"),
         ]
-    facts.append(_fact("reports", f"{n_reports:,} reports", f"In {period_days} days"))
+    facts.append(_fact("reports", f"{n_reports:,}", f"Reports in {period_days} days"))
     if hot_unit != "N/A":
         facts.append(_fact("cause", hot_category, f"Main cause ({hot_unit})"))
     return (
-        f'<div class="rw-card rw-act {t} rw-c4">'
+        f'<div class="rw-card rw-act {t}">'
         f'<div class="rw-chip {t}">{icon(t)}{escape(f"{chip}: {label.lower()}" if chip else label)}</div>'
         f'<div class="rw-dir">{escape(view.directive)}</div>'
         f'<div class="rw-ctx">{escape(reason.replace(" σ", chr(160) + "σ"))}</div>'
-        f'<div class="rw-facts">{"".join(facts)}</div></div>'
+        f'{"".join(facts)}</div>'
     )
 
 
@@ -238,15 +239,31 @@ def now_html(
     scope: str,
     window: int,
 ) -> str:
-    """The first screen: the answer on the left, the one chart on the right."""
+    """The first screen: the answer on the left, the one chart on the right (laptop)."""
     z = math.nan if status.tolerance is Tolerance.NO_DATA else status.z_score
-    desktop = trend_svg(daily, ucl, z, sigma, scope, w=760, h=400, fs=16, pad=(46, 18, 16, 34))
-    phone = trend_svg(daily, ucl, z, sigma, scope, w=340, h=190, fs=14, pad=(40, 10, 12, 28))
+    desktop = trend_svg(daily, ucl, z, sigma, scope, w=560, h=400, fs=14, pad=(40, 10, 12, 28))
     return (
-        f'<div class="rw rw-grid">{answer}'
-        f'<div class="rw-card rw-hero rw-c8"><div class="rw-t">Harm score, {window}-day average</div>'
-        f'<div class="rw-chart rw-d">{desktop}</div><div class="rw-chart rw-m">{phone}</div>'
-        "</div></div>"
+        f'<div class="rw rw-now">{answer}'
+        f'<div class="rw-card rw-hero beside"><div class="rw-t">Harm score, {window}-day average</div>'
+        f'<div class="rw-chart">{desktop}</div></div></div>'
+    )
+
+
+def trend_html(
+    *,
+    daily: pd.DataFrame,
+    ucl: float,
+    status: StrategicStatus,
+    sigma: float,
+    scope: str,
+    window: int,
+) -> str:
+    """The same chart alone in its own tab, drawn for a phone."""
+    z = math.nan if status.tolerance is Tolerance.NO_DATA else status.z_score
+    phone = trend_svg(daily, ucl, z, sigma, scope, w=340, h=300, fs=14, pad=(40, 10, 12, 28))
+    return (
+        f'<div class="rw"><div class="rw-card rw-hero alone"><div class="rw-t">Harm score, {window}-day average</div>'
+        f'<div class="rw-chart">{phone}</div></div></div>'
     )
 
 

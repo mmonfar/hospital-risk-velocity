@@ -18,6 +18,9 @@
 .stMainBlockContainer [data-testid="stVerticalBlock"]{gap:var(--rw-g)}
 [data-testid="stSidebarHeader"]{display:none}
 
+/* Keep room for the scroll bar on every tab, so nothing moves sideways between a short and a long one. */
+[data-testid="stMain"] { scrollbar-gutter: stable; }
+@media (max-width: 700px) { [data-testid="stMain"] { scrollbar-width: none; } [data-testid="stMain"]::-webkit-scrollbar { display: none; } }
 /* mmonfar side panel: this block is the same, word for word, in every tool. */
 [data-testid="stSidebar"] { background: #FFFFFF; border-right: 1px solid #E3E5E4; }
 [data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding: 0 12px; }
@@ -55,8 +58,8 @@
 /* Header selectors */
 [data-testid="stSelectbox"] label p{font-size:14px;font-weight:600;color:var(--rw-mute);letter-spacing:.02em}
 [data-testid="stSelectbox"] [data-baseweb="select"] > div{background:var(--rw-card);border:1px solid var(--rw-rule);border-radius:8px;min-height:38px;font-weight:600;font-size:14px}
-.rw-head{padding-top:6px;margin-bottom:10px}
-.rw .rw-h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:4px 0 0;padding:0;color:var(--rw-ink)}
+.rw-head{padding-top:6px;margin-bottom:6px}
+.rw .rw-h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:6px 0 0;padding:0;color:var(--rw-ink)}
 
 /* Cards */
 .rw,.rw *{font-family:"Plus Jakarta Sans",system-ui,sans-serif;box-sizing:border-box}
@@ -66,18 +69,16 @@
 .rw-st{font-size:14px;color:var(--rw-slate);margin-top:2px}
 .rw-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--rw-g)}
 .rw-c8{grid-column:span 8}.rw-c4{grid-column:span 4}
-.rw-hero{padding:24px 24px 18px}
-.rw-hero .rw-t{font-size:21px;letter-spacing:-.01em}
-.rw-chart{margin-top:12px}
 .rw-m{display:none}
 .rw-quiet{font-size:14px;color:var(--rw-mute);margin-top:4px}
 .rw-mobrand{font-weight:800;font-size:24px;letter-spacing:-.05em;color:var(--rw-ink);margin-bottom:6px}
 .rw-mobrand,.rw-head .rw-quiet span{white-space:nowrap}
-.rw-act{border:1.5px solid var(--rw-teal);display:flex;flex-direction:column;gap:12px}
-.rw-act.w{border-color:var(--rw-amber)}
-.rw-act.r{border-color:var(--rw-red)}
-.rw-act.n{border-color:var(--rw-mute)}
-.rw-ctx{color:var(--rw-slate);font-size:14px}
+.rw-act{border-color:var(--rw-teal)}
+.rw-now{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
+.rw .rw-act.w{border-color:var(--rw-amber)}
+.rw .rw-act.r{border-color:var(--rw-red)}
+.rw .rw-act.n{border-color:var(--rw-mute)}
+.rw-ctx{margin-bottom:12px}
 .rw-ctx b{color:var(--rw-ink)}
 .rw-drvs{margin-top:12px}
 .rw-drv{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:12px;padding:7px 0}
@@ -90,21 +91,17 @@
 
 /* The answer and its facts */
 .rw-i{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.rw-chip{align-self:flex-start;font-weight:700;font-size:14px;padding:5px 12px 5px 9px;border-radius:999px;display:inline-flex;gap:7px;align-items:center;color:var(--rw-ink);white-space:nowrap}
 .rw-chip .rw-i{width:18px;height:18px}
 .rw-chip.t{background:var(--rw-teal-tint)}.rw-chip.w{background:var(--rw-amber-tint)}
 .rw-chip.r{background:var(--rw-red-tint)}.rw-chip.n{background:#EFF1F0}
-.rw-dir{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.12}
-.rw-facts{display:grid;gap:12px;margin-top:auto;padding-top:14px;border-top:1px solid var(--rw-rule)}
-.rw-fact{display:flex;gap:12px;align-items:center;min-width:0}
 .rw-fact .rw-i{color:var(--rw-teal)}
-.rw-fv{font-size:16px;font-weight:700;line-height:1.2}
-.rw-fl{font-size:14px;color:var(--rw-slate);line-height:1.25}
 .rw-rule{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--rw-rule)}
 .rw-st + .rw-rule{margin-top:16px}
 [data-testid="stTabs"] [role="tab"] p{font-size:15px;font-weight:600}
 [data-testid="stPopover"] button{border-radius:999px;border:1px solid var(--rw-rule);background:var(--rw-card);min-height:40px}
 @media(min-width:768px){.st-key-scope_hdr{display:none}}
+/* beside the answer on a laptop, so its phone tab is not shown there */
+@media(min-width:701px){.rw-hero.alone,.st-key-now_tabs [role="tab"]:nth-of-type(2){display:none}}
 
 /* Stress test */
 .rw-evs{display:grid;grid-template-columns:1.35fr 1fr;gap:36px;margin-top:16px}
@@ -118,27 +115,50 @@
 .rw-evk span{display:flex;gap:8px;align-items:center}
 .rw-evk i{width:14px;height:14px;border-radius:4px;flex:none}
 
+/* mmonfar answer card: this block is the same, word for word, in every tool. */
+.ccp-answer, .rw .rw-act { display: block; background: #FFFFFF; border-width: 1.5px; border-style: solid; border-radius: 14px;
+  padding: 22px; box-shadow: none; min-height: 100%; }
+.ccp-chip, .rw-chip { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 5px 12px 5px 9px;
+  font-size: 14px; font-weight: 700; line-height: 20px; color: #17242B; white-space: nowrap; }
+.ccp-answer .headline, .rw-dir { font: 800 27px/1.14 "Plus Jakarta Sans", sans-serif; letter-spacing: -.03em; color: #17242B;
+  margin: 10px 0 16px; }
+.ccp-fact, .rw-fact { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 10px 0;
+  border-top: 1px solid #E3E5E4; font-size: 15px; line-height: 24px; color: #17242B; }
+.ccp-fact .v, .rw-fact .v { font-weight: 800; font-size: 17px; white-space: nowrap; }
+.ccp-note, .rw-ctx { font-size: 14px; line-height: 1.4; color: rgba(23,36,43,0.72); }
+.ccp-chart, .rw .rw-hero { background: #FFFFFF; border: 1px solid #E3E5E4; border-radius: 14px; padding: 20px 22px 12px; box-shadow: none; }
+.ccp-t, .rw .rw-hero .rw-t { font: 800 16px/24px "Plus Jakarta Sans", sans-serif; letter-spacing: 0; color: #17242B; }
+.ccp-chart svg, .rw-chart { display: block; margin-top: 10px; }
+@media (max-width: 700px) {
+  .ccp-answer, .rw .rw-act { padding: 16px; }
+  .ccp-answer .headline, .rw-dir { font-size: 23px; margin: 10px 0 12px; }
+  .ccp-fact, .rw-fact { padding: 9px 0; }
+  .ccp-chart, .rw .rw-hero { padding: 16px 14px 10px; }
+}
+/* end of the answer card block */
 /* Phone */
 @media(max-width:700px){
 [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"]{flex-wrap:wrap;gap:8px}
 [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{min-width:calc(50% - 8px)!important;flex:1 1 calc(50% - 8px)!important;width:auto!important}
 [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child{min-width:100%!important}
-.stMainBlockContainer,.block-container{padding:14px 16px 16px}
+.stMainBlockContainer,.block-container{padding:21px 16px 16px}
+/* A phone shows one thing at a time: the answer, and the picture in its own tab.
+   Each fits the screen an iPhone leaves between the browser bars (375 x 629). */
+.rw-hero.beside{display:none}
+.st-key-now_tabs [role="tablist"]{gap:14px}
+.st-key-scope_hdr label{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
+
 [data-testid="stHeader"]{display:none}
 .rw .rw-h1{display:none}
-.rw-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:0;padding-top:0}
+.rw-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:25px;padding-top:0}
 .rw-head .rw-quiet{margin:0;text-align:right}
-.rw-facts{grid-template-columns:1fr 1fr;gap:12px 10px}
-.rw-dir{font-size:25px}
-.rw-fact{gap:8px;align-items:flex-start}
+.rw-now{display:block}
 .rw-rule{grid-template-columns:104px 1fr;gap:12px}
-.rw-grid{display:flex;flex-direction:column;gap:12px}
+.rw-grid{display:flex;flex-direction:column;gap:8px}
 .rw-evs{grid-template-columns:1fr;gap:14px;margin-top:10px}
 .rw-stress{padding:16px}
 .rw-ev{padding:5px 0;gap:10px}
 .rw-d{display:none}
 .rw-m{display:block}
 .rw-card{padding:16px}
-.rw-hero{padding:18px 16px 12px}
-.rw-hero .rw-t{font-size:19px}
 }

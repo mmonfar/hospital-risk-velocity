@@ -47,7 +47,7 @@ def test_opens_on_the_unit_that_needs_attention(default_run: AppTest) -> None:
 
 def test_page_has_four_tabs_one_chart_and_the_rule(default_run: AppTest) -> None:
     html = page_html(default_run)
-    assert [t.label for t in default_run.tabs] == ["Now", "Causes", "Stress test", "Method"]
+    assert [t.label for t in default_run.tabs] == ["Now", "Trend", "Causes", "Stress", "Method"]
     assert "How the status is decided" in html
     assert 'class="trend"' in html
     assert 'class="limit"' in html
@@ -65,8 +65,8 @@ def test_status_card_shows_the_engine_status_and_a_reason(default_run: AppTest) 
 
 def test_momentum_names_both_the_latest_day_and_the_window_trend(default_run: AppTest) -> None:
     html = page_html(default_run)
-    assert "Latest day:" in html
-    assert "7-day trend:" in html
+    assert "latest day:" in html
+    assert "7-day trend (" in html
 
 
 def test_footer_notices_are_present(default_run: AppTest) -> None:
@@ -111,7 +111,7 @@ def test_short_period_still_renders() -> None:
     at = run()
     at.selectbox(key="period").set_value("30 days")
     run(at)
-    assert "In 30 days" in page_html(at)
+    assert "Reports in 30 days" in page_html(at)
 
 
 def test_page_carries_the_mmonfar_wordmark(default_run: AppTest) -> None:

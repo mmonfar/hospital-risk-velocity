@@ -152,7 +152,8 @@ hot_unit, hot_category = presentation.hotspot(df_f)
 with head_l:
     show(view.header_html(scope_title))
 
-now, causes, stress_tab, method = st.tabs(["Now", "Causes", "Stress test", "Method"])
+with st.container(key="now_tabs"):
+    now, trend, causes, stress_tab, method = st.tabs(["Now", "Trend", "Causes", "Stress", "Method"])
 with now:
     answer = view.answer_html(
         n_reports=len(df_f),
@@ -168,6 +169,17 @@ with now:
     show(
         view.now_html(
             answer=answer,
+            daily=kinetics.daily,
+            ucl=kinetics.ucl,
+            status=status,
+            sigma=sigma,
+            scope=scope_title,
+            window=window,
+        )
+    )
+with trend:  # phone only: a laptop shows it beside the answer
+    show(
+        view.trend_html(
             daily=kinetics.daily,
             ucl=kinetics.ucl,
             status=status,
