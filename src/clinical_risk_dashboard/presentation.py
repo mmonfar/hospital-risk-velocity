@@ -60,7 +60,7 @@ def status_view(status: StrategicStatus) -> StatusView:
     t = status.tolerance
     if t is Tolerance.OUTSIDE:
         colour = RED
-        directive = "Intervene now"
+        directive = "Go and look now"
     elif t is Tolerance.MARGINAL:
         colour = AMBER
         directive = "Brief the unit leads"

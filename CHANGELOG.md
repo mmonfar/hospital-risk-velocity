@@ -4,6 +4,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+- Changed: the alert line says "Go and look now" instead of "Intervene now": an alarm asks for a look, it does not prove a cause.
+
 ## [2.3.0] - 2027-01-02
 
 - Changed: whole days of lost reports no longer read as a calm unit. When a run of empty days that touches the judged window is too long to be chance for that unit on those weekdays, *Within tolerance* becomes *No data* and the page names the days. *Marginal* and *Outside* are kept, with the days named. Works for units with about 2 reports a day or more; see the limits in the README. If you call `classify` yourself, `daily` must now hold `Date` and `raw_level`, and the result has a new field, `missing`.
