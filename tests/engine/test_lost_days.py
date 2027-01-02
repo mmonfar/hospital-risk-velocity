@@ -105,3 +105,9 @@ def test_a_log_with_no_gap_is_judged_as_before(window: int):
     _, s = judge([3, 2, 4] * 30, window)
     assert s.missing is None
     assert s.tolerance is Tolerance.WITHIN
+
+def test_known_limit_two_gaps_in_a_three_week_log():
+    """Stated in the README: an older short gap hides a newer one only while the log is short."""
+    base = [3, 2, 4] * 40
+    assert judge(base[:6] + [0] * 2 + base[:10] + [0] * 3)[1].missing is None
+    assert judge(base + [0] * 2 + base[:10] + [0] * 3)[1].missing is not None

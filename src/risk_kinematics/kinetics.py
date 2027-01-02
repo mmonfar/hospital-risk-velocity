@@ -183,7 +183,7 @@ def missing_days(daily: pd.DataFrame, window: int) -> tuple[pd.Timestamp, pd.Tim
     too long to be chance, so an old outage cannot make a new one look normal. A run is too long
     when its chance is below ``GAP_CHANCE``. Days are taken as independent.
 
-    Not noticed: one empty day, short gaps in a unit with few reports, and two equal gaps close
+    Not noticed: one empty day, short gaps in a unit with few reports, and two gaps close
     together in a short log. A public holiday next to a weekend can be named as missing.
     """
     empty = (daily["raw_level"] == 0).to_numpy()
