@@ -49,7 +49,7 @@ def status_sigma(status: StrategicStatus) -> str:
 
 
 def nav_units_title_html() -> str:
-    return '<div class="rw"><div class="rw-navh">Units now</div></div>'
+    return '<div class="mm-pane-label">Units now</div>'
 
 
 def header_html(scope: str) -> str:

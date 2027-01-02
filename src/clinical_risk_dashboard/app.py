@@ -32,8 +32,8 @@ def show(html: str) -> None:
 
 # mmonfar. wordmark: the square is an EMPTY element (brand-identity snippets/wordmark.html), never a "." character.
 WORDMARK_HTML = (
-    '<div class="rw"><div class="rw-logo">mmonfar<i aria-hidden="true"></i>'
-    "<small>Risk early warning</small></div></div>"
+    '<div class="rw"><div class="rw-logo">mmonfar<i aria-hidden="true"></i></div></div>'
+    '<div class="mm-pane-name">Risk early warning</div>'
 )
 
 
