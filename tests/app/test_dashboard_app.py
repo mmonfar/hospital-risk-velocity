@@ -5,6 +5,7 @@ from typing import cast
 
 import pandas as pd
 import pytest
+import streamlit as st
 from clinical_risk_dashboard import presentation
 from clinical_risk_dashboard.sample_data import UNITS, generate_incidents
 from risk_kinematics import StrategicStatus, calculate_risk_kinetics, classify
@@ -15,7 +16,8 @@ SIGMAS = {"1σ  Zero tolerance": 1, "2σ  Standard": 2, "3σ  Critical only": 3}
 
 
 def run(at: AppTest | None = None) -> AppTest:
-    at = at or AppTest.from_file(str(APP), default_timeout=60)
+    if at is None:  # a page that has not run yet counts as empty, so "or" would drop it
+        at = AppTest.from_file(str(APP), default_timeout=60)
     at.run()
     assert not at.exception, [e.value for e in at.exception]
     return at
@@ -115,3 +117,21 @@ def test_short_period_still_renders() -> None:
 def test_page_carries_the_mmonfar_wordmark(default_run: AppTest) -> None:
     html = page_html(default_run)
     assert 'mmonfar<i aria-hidden="true"></i>' in html
+
+
+def test_lost_days_before_the_30_day_view_are_named(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every unit loses 33 days; the 30-day view starts inside the gap."""
+    full = generate_incidents()
+    first = full["Date"].min()
+    gone = full["Date"].between(first + pd.Timedelta(days=55), first + pd.Timedelta(days=87))
+    extra = full[gone].copy()  # a busy log, so that the gap cannot be chance
+    extra["Date"] = extra["Date"] - pd.Timedelta(days=40)
+    log = pd.concat([full[~gone], extra])
+    monkeypatch.setattr("clinical_risk_dashboard.sample_data.generate_incidents", lambda: log)
+    st.cache_data.clear()  # the page keeps the log of an earlier test
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    run(at).radio(key="scope_nav").set_value("Whole hospital")
+    at.selectbox(key="period").set_value("30 days")
+    html = page_html(run(at))
+    st.cache_data.clear()
+    assert "25 Feb" in html and "29 Mar" in html

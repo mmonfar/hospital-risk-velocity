@@ -114,6 +114,18 @@ def test_known_limit_two_gaps_in_a_three_week_log():
     assert judge(base + [0] * 2 + base[:10] + [0] * 3)[1].missing is not None
 
 
+def test_a_gap_that_starts_before_the_chosen_period_is_still_named():
+    """60 days of reports, 29 lost days, 3 reports. The 30-day view starts inside the gap."""
+    days = pd.date_range(START, periods=90)
+    counts = [3, 2, 4] * 20 + [0] * 29 + [3]
+    log = pd.DataFrame({"Date": np.repeat(days, counts), "weighted_score": 1.0, "raw_level": 1.0})
+    whole = calculate_risk_kinetics(log, 7, 3, START, days[-1]).daily
+    k = calculate_risk_kinetics(log[log["Date"] >= day(60)], 7, 3, day(60), days[-1])
+    s = classify(k.daily, k.mean, k.std, 3, 7, history=whole)
+    assert s.tolerance is Tolerance.NO_DATA
+    assert s.missing == (day(60), day(88))
+
+
 def test_the_chance_of_one_gap_by_hand():
     """Three weeks. Empty: day 1 (weekday 1) and the gap, days 15 and 16 (weekdays 1 and 2).
     All days left: (1 + 0.5) / (19 + 1) = 0.075.

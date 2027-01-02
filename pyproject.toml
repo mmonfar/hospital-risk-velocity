@@ -1,6 +1,6 @@
 [project]
 name = "hospital-risk-velocity"
-version = "2.4.0"
+version = "2.4.1"
 description = "Clinical risk dashboard: risk velocity, acceleration and a run-chart trend rule over incident reports. Synthetic data only."
 readme = "README.md"
 requires-python = ">=3.11"

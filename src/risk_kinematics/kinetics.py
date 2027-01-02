@@ -207,7 +207,12 @@ def missing_days(daily: pd.DataFrame, window: int) -> tuple[pd.Timestamp, pd.Tim
 
 
 def classify(
-    daily: pd.DataFrame, mean: float, std: float, sigma: float, window: int
+    daily: pd.DataFrame,
+    mean: float,
+    std: float,
+    sigma: float,
+    window: int,
+    history: pd.DataFrame | None = None,
 ) -> StrategicStatus:
     """Place the latest complete smoothed value against the risk appetite.
 
@@ -225,7 +230,10 @@ def classify(
 
     Lost reports: when ``missing_days`` finds a run of empty days under the latest average,
     the status is NO_DATA instead of WITHIN. MARGINAL and OUTSIDE stay, with the dates in
-    ``missing``: a warning is never hidden. ``daily`` must hold ``Date`` and ``raw_level``, as ``calculate_risk_kinetics`` gives.
+    ``missing``: a warning is never hidden. When ``daily`` is only a part of the log, such as the
+    last 30 days, pass the daily series of the whole log as ``history``, up to the same last day:
+    a gap that starts before the part would otherwise look like days before the first report.
+    ``daily`` must hold ``Date`` and ``raw_level``, as ``calculate_risk_kinetics`` gives.
     """
     confidence = CONFIDENCE_BY_SIGMA.get(sigma, "95%")
     complete = daily.dropna()
@@ -248,7 +256,7 @@ def classify(
     status = StrategicStatus(
         z_score=z, tolerance=tolerance, confidence=confidence, rising_trend=rising
     )
-    missing = missing_days(daily, window)
+    missing = missing_days(daily if history is None else history, window)
     if missing is None:
         return status
     if tolerance is Tolerance.WITHIN:

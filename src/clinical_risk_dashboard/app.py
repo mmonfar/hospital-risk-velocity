@@ -53,10 +53,16 @@ units = sorted(df["Unit"].unique())
 scopes = [WHOLE, *units]
 
 
+def _whole_log(scope: str, window: int, sigma: int) -> pd.DataFrame:
+    """Every day of the log: a gap can start before the chosen period."""
+    part = df if scope == WHOLE else cast(pd.DataFrame, df[df["Unit"] == scope])
+    return calculate_risk_kinetics(part, window, sigma, df["Date"].min(), df["Date"].max()).daily
+
+
 def _scope_of(df_part: pd.DataFrame, scope: str, window: int, sigma: int, start: pd.Timestamp):
     part = df_part if scope == WHOLE else cast(pd.DataFrame, df_part[df_part["Unit"] == scope])
     k = calculate_risk_kinetics(part, window, sigma, start, df["Date"].max())
-    return classify(k.daily, k.mean, k.std, sigma, window)
+    return classify(k.daily, k.mean, k.std, sigma, window, _whole_log(scope, window, sigma))
 
 
 # The unit is chosen in the left nav or in the header: two widgets, kept in step.
@@ -124,7 +130,14 @@ df_f = (
     in_period if selected == WHOLE else cast(pd.DataFrame, in_period[in_period["Unit"] == selected])
 )
 kinetics = calculate_risk_kinetics(df_f, window, sigma, start_date, end_date)
-status = classify(kinetics.daily, kinetics.mean, kinetics.std, sigma, window)
+status = classify(
+    kinetics.daily,
+    kinetics.mean,
+    kinetics.std,
+    sigma,
+    window,
+    _whole_log(selected, window, sigma),
+)
 
 status_v = presentation.status_view(status)
 reason = presentation.status_reason(status, sigma)
