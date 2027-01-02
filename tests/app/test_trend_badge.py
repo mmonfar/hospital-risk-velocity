@@ -22,11 +22,10 @@ def test_rising_trend_ward_never_reads_within_tolerance() -> None:
     view = presentation.status_view(status)
     assert status.rising_trend
     assert view.label != Tolerance.WITHIN.value
-    assert "risen" in view.directive
+    assert "trend" in presentation.status_reason(status, 3)
 
 
-def test_status_rule_tooltip_is_plain_words() -> None:
-    rule = presentation.status_rule()
-    assert "every day" in rule
-    assert "6 days" in rule
-    assert "Marginal" in rule
+def test_status_rule_has_one_plain_row_per_status() -> None:
+    rows = presentation.status_rule_rows()
+    assert [name for _, name, _ in rows] == ["Alert", "Watch", "Stable", "No data"]
+    assert "6 days in a row" in rows[1][2]

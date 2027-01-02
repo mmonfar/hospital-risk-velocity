@@ -6,8 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [2.3.0] - 2027-01-02
 
-- Changed: whole days of lost reports no longer read as a calm unit. When the latest average rests on a run of empty days too long to be chance for that unit, *Within tolerance* becomes *No data* and the page names the days. *Marginal* and *Outside* are kept, with the days named. Works for units with about 2 reports a day or more; see the limits in the README. If you call `classify` yourself, `daily` must now hold `Date` and `raw_level`, and the result has a new field, `missing`.
-- Changed: with *No data*, the unit list, the chart and the Momentum card show "n/a" instead of a number.
+- Changed: whole days of lost reports no longer read as a calm unit. When a run of empty days that touches the judged window is too long to be chance for that unit on those weekdays, *Within tolerance* becomes *No data* and the page names the days. *Marginal* and *Outside* are kept, with the days named. Works for units with about 2 reports a day or more; see the limits in the README. If you call `classify` yourself, `daily` must now hold `Date` and `raw_level`, and the result has a new field, `missing`.
+- Changed: with *No data*, the unit list shows "n/a", and the distance and trend are left out.
+- Changed: the whole-hospital view names any single unit whose reports look lost.
+- Changed: the page is one screen with one message, four facts with icons and one chart; causes and method moved to tabs, and the period, window and tolerance to Settings. Nothing in the calculation changed.
+- Changed: colours, corners and label type now follow the mmonfar brand (ochre for watch, clay for alert, cream ground).
 - Fixed: on a phone the top number of the chart scale lost its first digit ("00" for "100").
 - Boxes on the page have an even border.
 - Tests: the marginal line, the six-day trend, the sigma limit and the longest log are pinned.

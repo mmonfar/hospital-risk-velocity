@@ -28,6 +28,8 @@ def stylesheet() -> str:
     """The one CSS file, with the local font embedded (no CDN, no network)."""
     font = (_STATIC / "fonts" / "PlusJakartaSans-Variable.woff2").read_bytes()
     css = (_STATIC / "style.css").read_text(encoding="utf-8")
+    label = (_STATIC / "fonts" / "SpaceGrotesk-Variable.woff2").read_bytes()
+    css = css.replace("{{LABEL_FONT_B64}}", base64.b64encode(label).decode("ascii"))
     return css.replace("{{FONT_B64}}", base64.b64encode(font).decode("ascii"))
 
 
@@ -46,35 +48,44 @@ def status_sigma(status: StrategicStatus) -> str:
     return f"{sigma_text(status.z_score)} σ"
 
 
-def nav_views_html() -> str:
-    return (
-        '<div class="rw"><div class="rw-navh">Views</div>'
-        '<div class="rw-navitem"><svg viewBox="0 0 16 16"><path d="M2 12l4-5 3 3 5-7"/></svg>'
-        "Risk velocity</div></div>"
-    )
-
-
 def nav_units_title_html() -> str:
-    return '<div class="rw"><div class="rw-navh">Units (sigma now)</div></div>'
+    return '<div class="rw"><div class="rw-navh">Units now</div></div>'
 
 
 def header_html(scope: str) -> str:
     return (
         '<div class="rw rw-head"><div class="rw-m rw-mobrand">mmonfar<i aria-hidden="true"></i></div>'
-        '<div class="rw-eyebrow">Clinical risk · Risk velocity</div>'
         f'<h1 class="rw-h1">{escape(scope)}</h1>'
-        '<div class="rw-quiet">Synthetic data. Not a medical device.</div></div>'
+        '<div class="rw-quiet"><span>Synthetic data.</span> <span>Not a medical device.</span></div></div>'
     )
 
 
-def _kpi(title: str, sub: str, body: str) -> str:
+_ICONS = {  # 24 px line icons, drawn in the text colour
+    "r": '<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.4v.1"/>',
+    "w": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/>',
+    "t": '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16 9.5"/>',
+    "n": '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.6M12 16.9v.1"/>',
+    "reports": '<path d="M6 3h8l4 4v14H6z"/><path d="M9 11h6M9 15h6"/>',
+    "distance": '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>',
+    "up": '<path d="M4 17l6-6 4 4 6-8"/><path d="M15 7h5v5"/>',
+    "down": '<path d="M4 7l6 6 4-4 6 8"/><path d="M15 17h5v-5"/>',
+    "flat": '<path d="M4 12h16"/><path d="M16 8l4 4-4 4"/>',
+    "cause": '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+}
+
+
+def icon(name: str) -> str:
+    return f'<svg class="rw-i" viewBox="0 0 24 24" aria-hidden="true">{_ICONS[name]}</svg>'
+
+
+def _fact(name: str, value: str, label: str) -> str:
     return (
-        f'<div class="rw-card rw-kpi"><div><div class="rw-t">{escape(title)}</div>'
-        f'<div class="rw-st">{escape(sub)}</div></div><div>{body}</div></div>'
+        f'<div class="rw-fact">{icon(name)}<div><div class="rw-fv">{escape(value)}</div>'
+        f'<div class="rw-fl">{escape(label)}</div></div></div>'
     )
 
 
-def kpis_html(
+def answer_html(
     *,
     n_reports: int,
     period_days: int,
@@ -83,45 +94,30 @@ def kpis_html(
     view: presentation.StatusView,
     reason: str,
     momentum: presentation.MomentumLines,
+    hot_unit: str,
+    hot_category: str,
 ) -> str:
-    z = status.z_score
-    no_data = status.tolerance is Tolerance.NO_DATA
-    if no_data or not math.isfinite(z):
-        delta = ""
-    elif z > sigma:
-        delta = f'<span class="rw-delta r">{z - sigma:.2f} σ over limit</span>'
-    else:
-        cls = "w" if status.tolerance is Tolerance.MARGINAL else "t"
-        delta = f'<span class="rw-delta {cls}">{sigma - z:.2f} σ to limit</span>'
-    unit_sigma = status_sigma(status)
-    cards = [
-        _kpi(
-            "Incident reports",
-            f"Count in the last {period_days} days",
-            f'<div class="rw-v">{n_reports:,}</div>',
-        ),
-        _kpi(
-            "Variance vs baseline",
-            f"Limit is {sigma:g} σ",
-            f'<div class="rw-row2"><div class="rw-v">{unit_sigma}</div>{delta}</div>',
-        ),
-        _kpi(
-            "Status",
-            f"Decided by the {sigma:g} σ rule",
-            f'<div class="rw-v s"><span class="rw-sdot" style="background:{view.colour}"></span>'
-            f"{escape(view.label.capitalize())}"
-            f'</div><div class="rw-why1">{escape(reason)}</div>',
-        ),
-        _kpi(
-            "Momentum",
-            "Latest day and trend",
-            f'<div class="rw-v s2"><span class="rw-sdot" '
-            f'style="background:{momentum.colour}"></span>'
-            f"{escape(momentum.day)}<br>"
-            f"{escape(momentum.trend)}</div>",
-        ),
-    ]
-    return f'<div class="rw rw-kpis">{"".join(cards)}</div>'
+    """The one message of the page: what to do, why in one line, then four facts."""
+    t = tone(view.colour)
+    chip = {"r": "Alert", "w": "Watch", "t": "Stable"}.get(t, "")
+    label = view.label.capitalize()
+    way = next((k for w, k in (("rising", "up"), ("falling", "down")) if w in momentum.trend), "flat")
+    facts = []
+    if status.tolerance is not Tolerance.NO_DATA:
+        facts = [
+            _fact("distance", status_sigma(status), f"Limit: {sigma:g}\u00a0σ"),
+            _fact(way, momentum.trend, momentum.day),
+        ]
+    facts.append(_fact("reports", f"{n_reports:,} reports", f"In {period_days} days"))
+    if hot_unit != "N/A":
+        facts.append(_fact("cause", hot_category, f"Main cause ({hot_unit})"))
+    return (
+        f'<div class="rw-card rw-act {t} rw-c4">'
+        f'<div class="rw-chip {t}">{icon(t)}{escape(f"{chip}: {label.lower()}" if chip else label)}</div>'
+        f'<div class="rw-dir">{escape(view.directive)}</div>'
+        f'<div class="rw-ctx">{escape(reason.replace(" σ", chr(160) + "σ"))}</div>'
+        f'<div class="rw-facts">{"".join(facts)}</div></div>'
+    )
 
 
 def _nice_max(value: float) -> float:
@@ -194,19 +190,19 @@ def trend_svg(
             f'<line x1="{left}" x2="{w - right}" y1="{y(v):.1f}" y2="{y(v):.1f}" '
             'stroke="#ECEEED" stroke-width="1"/>'
             f'<text x="{left - 10}" y="{y(v) + 4:.1f}" text-anchor="end" font-size="{fs}" '
-            f'fill="#8A979D">{v:g}</text>'
+            f'fill="#5F6E75">{v:g}</text>'
         )
     ticks = _date_ticks(cast(pd.Series, daily["Date"]), 3 if w < 500 else 4)
     for idx, text in ticks:
         anchor = "end" if idx == n - 1 else ("start" if idx == 0 else "middle")
         o.append(
             f'<text x="{x(idx):.1f}" y="{h - 6}" text-anchor="{anchor}" font-size="{fs}" '
-            f'fill="#8A979D">{escape(text)}</text>'
+            f'fill="#5F6E75">{escape(text)}</text>'
         )
     ly = y(ucl)
     o.append(
         f'<rect class="zone" x="{left}" y="{top}" width="{pw}" height="{ly - top:.1f}" '
-        'fill="#C98A1B" opacity=".07"/>'
+        'fill="#8F6215" opacity=".07"/>'
         f'<line class="limit" x1="{left}" x2="{w - right}" y1="{ly:.1f}" y2="{ly:.1f}" '
         'stroke="#17242B" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="6 5"/>'
         f'<text x="{left + 8}" y="{ly - 8:.1f}" font-size="{fs + 1}" font-weight="700" '
@@ -232,49 +228,29 @@ def trend_svg(
     return "".join(o)
 
 
-def hero_action_html(
+def now_html(
     *,
+    answer: str,
     daily: pd.DataFrame,
     ucl: float,
     status: StrategicStatus,
     sigma: float,
     scope: str,
-    view: presentation.StatusView,
-    reason: str,
-    hot_unit: str,
-    hot_category: str,
-    chart_note: str,
+    window: int,
 ) -> str:
+    """The first screen: the answer on the left, the one chart on the right."""
     z = math.nan if status.tolerance is Tolerance.NO_DATA else status.z_score
-    t = tone(view.colour)
-    chip = {"r": "ALERT", "w": "WATCH", "t": "STABLE"}.get(t, "NO DATA")
-    head = presentation.headline(status, sigma, scope)
-    desktop = trend_svg(daily, ucl, z, sigma, scope, w=760, h=300, fs=14, pad=(42, 18, 16, 30))
-    phone = trend_svg(daily, ucl, z, sigma, scope, w=340, h=230, fs=14, pad=(40, 10, 12, 28))
-    driver = (
-        f"Primary driver: <b>{escape(hot_category)}</b> in <b>{escape(hot_unit)}</b>."
-        if hot_unit != "N/A"
-        else "No incidents in this period."
-    )
+    desktop = trend_svg(daily, ucl, z, sigma, scope, w=760, h=400, fs=16, pad=(46, 18, 16, 34))
+    phone = trend_svg(daily, ucl, z, sigma, scope, w=340, h=190, fs=14, pad=(40, 10, 12, 28))
     return (
-        '<div class="rw rw-grid">'
-        '<div class="rw-card rw-hero rw-c8"><div class="rw-qn">Is it good or bad?</div>'
-        f'<div class="rw-t">{escape(head)}</div><div class="rw-st">{escape(chart_note)}</div>'
+        f'<div class="rw rw-grid">{answer}'
+        f'<div class="rw-card rw-hero rw-c8"><div class="rw-t">Harm score, {window}-day average</div>'
         f'<div class="rw-chart rw-d">{desktop}</div><div class="rw-chart rw-m">{phone}</div>'
-        "</div>"
-        f'<div class="rw-card rw-act {t} rw-c4"><div class="rw-qn">What do we do?</div>'
-        '<div class="rw-t">Action for this week</div>'
-        '<div class="rw-st" style="margin-top:-8px">Written by the engine from the status</div>'
-        f'<div class="rw-chip {t}"><i></i>{chip}</div>'
-        f'<div class="rw-dir">{escape(view.directive)}</div>'
-        f'<div class="rw-ctx">{driver}</div>'
-        f'<div class="rw-ctx">Why: {escape(reason)}</div></div></div>'
+        "</div></div>"
     )
 
 
-def drivers_how_html(
-    *, shares: list[tuple[str, float]], scope: str, period_text: str, rule: str
-) -> str:
+def causes_html(*, shares: list[tuple[str, float]], scope: str, period_text: str) -> str:
     if shares:
         top_name, top_share = shares[0]
         title = f"{top_name} is {top_share * 100:.0f}% of the harm score"
@@ -289,20 +265,30 @@ def drivers_how_html(
     else:
         title, bars = "No incidents in this period", ""
     return (
-        '<div class="rw rw-grid"><div class="rw-card rw-c8"><div class="rw-qn">Why?</div>'
+        '<div class="rw"><div class="rw-card">'
         f'<div class="rw-t">{escape(title)}</div>'
         f'<div class="rw-st">Share of harm score by category, {escape(scope)}, '
         f"{escape(period_text)}</div>"
-        f'<div class="rw-drvs">{bars}</div></div>'
-        '<div class="rw-card rw-how rw-c4"><div class="rw-t">How the status is decided</div>'
-        f'<div class="rw-st">The rule in plain words</div><p>{escape(rule)}</p></div></div>'
+        f'<div class="rw-drvs">{bars}</div></div></div>'
+    )
+
+
+def method_html(rule: list[tuple[str, str, str]]) -> str:
+    """The rule as one short row per status, each with its icon."""
+    rows = "".join(
+        f'<div class="rw-rule"><span class="rw-chip {t}">{icon(t)}{escape(name)}</span>'
+        f"<span>{escape(text)}</span></div>"
+        for t, name, text in rule
+    )
+    return (
+        '<div class="rw"><div class="rw-card"><div class="rw-t">How the status is decided</div>'
+        f'<div class="rw-st">{escape(presentation.STATUS_RULE_BODY)}</div>{rows}</div></div>'
     )
 
 
 def footer_html() -> str:
     return (
-        '<div class="rw"><div class="rw-foot"><span>Synthetic data. Prototype.</span>'
-        "<span>Not a medical device. AGPL-3.0 code, CC BY-NC 4.0 content.</span></div>"
+        '<div class="rw"><div class="rw-foot"><span>AGPL-3.0 code, CC BY-NC 4.0 content.</span></div>'
         '<div class="rw-notice">Research and demonstration software. Not a medical device and '
         "not intended for clinical decision-making, diagnosis or treatment. Provided "
         '"as is", without warranty of any kind; the author accepts no liability for any use. '

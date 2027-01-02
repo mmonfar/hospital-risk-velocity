@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from risk_kinematics import GAP_CHANCE, Tolerance, calculate_risk_kinetics, classify, missing_days
+from risk_kinematics import Tolerance, calculate_risk_kinetics, classify, missing_days
 
 START = pd.Timestamp("2026-01-01")  # a Thursday
 
@@ -62,13 +62,42 @@ def test_one_empty_day_is_never_enough():
     assert judge([3] * 2000 + [0])[1].missing is None
 
 
+def test_an_old_outage_does_not_hide_a_new_one():
+    _, s = judge([3, 2, 4] * 10 + [0] * 30 + [3, 2, 4] * 10 + [0] * 4)
+    assert s.tolerance is Tolerance.NO_DATA
+    assert s.missing == (day(90), day(93))
+
+
+def test_days_before_the_first_report_do_not_count_as_quiet_days():
+    _, s = judge([0] * 60 + [3, 2, 4] * 10 + [0] * 7)
+    assert s.tolerance is Tolerance.NO_DATA
+    assert s.missing == (day(90), day(96))
+
+
+def test_lost_working_days_in_a_unit_that_never_reports_at_weekends():
+    counts = [8 if day(i).dayofweek < 5 else 0 for i in range(180)]
+    assert day(179).dayofweek == 0  # a Monday: the weekend before it is normal
+    assert judge(counts)[1].missing is None
+    lost = counts[:177]  # ends on Friday 26 June
+    lost[173:] = [0] * 4  # Tuesday to Friday
+    assert judge(lost)[1].missing == (day(173), day(176))
+
+
+def test_of_two_equal_gaps_the_later_is_named():
+    assert judge([3, 2, 4] * 30 + [0, 0, 0, 3, 0, 0, 0])[1].missing == (day(94), day(96))
+
+
 def test_the_cut_off_by_hand():
-    """20 days outside the run, 4 of them empty: share (4 + 0.5) / 21 = 0.2143.
-    Four days: 0.0021, stays. Five: 0.00045, lost."""
-    base = [1, 0, 1, 1, 1] * 4  # ends with a report, so the run starts after it
-    assert 0.2143**5 < GAP_CHANCE < 0.2143**4
-    assert missing_days(judge(base + [0] * 4, 3)[0], 3) is None
-    assert missing_days(judge(base + [0] * 5, 3)[0], 3) == (day(20), day(24))
+    """28 days, 4 per weekday, empty on the 1st, 8th, 15th and 22nd: all the same weekday (Friday).
+    All days: (4 + 0.5) / 29 = 0.155. A Friday: (4 + 0.31) / 6 = 0.718.
+    Another day: 0.31 / 6 = 0.0517.
+    Saturday and Sunday lost: 0.0027, stays. With Monday: 0.00014, lost."""
+    base = [1, 0, 1, 1, 1, 1, 1] * 4  # starts on a Thursday, so the next day is a Thursday too
+    thursday = [1, 1]  # Thursday and Friday with a report: then Saturday comes
+    few = judge(base + thursday + [0, 0], 3)[0]
+    more = judge(base + thursday + [0, 0, 0], 3)[0]
+    assert missing_days(few, 3) is None
+    assert missing_days(more, 3) == (day(30), day(32))
 
 
 @pytest.mark.parametrize("window", [3, 7, 15])

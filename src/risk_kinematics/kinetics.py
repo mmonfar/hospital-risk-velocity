@@ -153,41 +153,57 @@ def calculate_risk_kinetics(
     )
 
 
-def missing_days(daily: pd.DataFrame, window: int) -> tuple[pd.Timestamp, pd.Timestamp] | None:
-    """The longest run of empty days that touches the last ``window`` days, when it is too long
-    to be chance; otherwise None.
+def _empty_runs(empty: np.ndarray) -> list[tuple[int, int]]:
+    """First and last index of every run of two or more empty days."""
+    edges = np.flatnonzero(np.diff(np.concatenate([[False], empty, [False]]).astype(int)))
+    return [(int(a), int(b) - 1) for a, b in zip(edges[::2], edges[1::2], strict=True) if b - a > 1]
 
-    The unit's own share of empty days outside the run is taken as the chance of an empty day
-    (half a day is added, so a unit with no empty day has a small chance, not zero). A run of
-    ``n`` days is too long when that share to the power ``n`` is below ``GAP_CHANCE``. Empty
-    weekends raise the share, so they do not count as lost. Days are taken as independent.
-    One empty day is never enough. A unit with few reports can lose days without being noticed.
+
+def _chance(run: tuple[int, int], empty: np.ndarray, weekday: np.ndarray, use: np.ndarray) -> float:
+    """Chance of this run of empty days, each day at the share of its own weekday in ``use``.
+
+    Each weekday's share is pulled towards the share of all days, with the weight of two days:
+    a few weeks are not enough to trust a weekday alone.
+    """
+    overall = (float(empty[use].sum()) + 0.5) / (int(use.sum()) + 1)
+    chance = 1.0
+    for day in weekday[run[0] : run[1] + 1]:
+        same = use & (weekday == day)
+        chance *= (float(empty[same].sum()) + 2 * overall) / (int(same.sum()) + 2)
+    return chance
+
+
+def missing_days(daily: pd.DataFrame, window: int) -> tuple[pd.Timestamp, pd.Timestamp] | None:
+    """The longest run of empty days that touches the last ``window`` days and is too long to be
+    chance; otherwise None. Of two equally long runs, the later one.
+
+    How likely an empty day is comes from the unit itself, weekday by weekday, so a unit that
+    never reports at weekends is judged on its working days. Three things are left out of that
+    history: the run being judged, days before the unit's first report, and other runs that are
+    too long to be chance, so an old outage cannot make a new one look normal. A run is too long
+    when its chance is below ``GAP_CHANCE``. Days are taken as independent.
+
+    Not noticed: one empty day, short gaps in a unit with few reports, and two equal gaps close
+    together in a short log. A public holiday next to a weekend can be named as missing.
     """
     empty = (daily["raw_level"] == 0).to_numpy()
-    total = len(empty)
-    best: tuple[int, int] | None = None
-    i = 0
-    while i < total:
-        if not empty[i]:
-            i += 1
-            continue
-        j = i
-        while j + 1 < total and empty[j + 1]:
-            j += 1
-        if j >= total - window and (best is None or j - i > best[1] - best[0]):
-            best = (i, j)
-        i = j + 1
-    if best is None:
+    if empty.all():
         return None
-    run = best[1] - best[0] + 1
-    rest = total - run
-    if run < 2 or rest == 0:
-        return None
-    share = (int(empty.sum()) - run + 0.5) / (rest + 1)
-    if share**run >= GAP_CHANCE:
+    weekday = pd.DatetimeIndex(daily["Date"]).dayofweek.to_numpy()
+    history = np.arange(len(empty)) >= int(np.argmin(empty))
+    runs = [r for r in _empty_runs(empty) if history[r[0]]]
+    lost: list[tuple[int, int]] = []
+    for run in sorted(runs, key=lambda r: (r[1] - r[0], r[1]), reverse=True):
+        use = history.copy()
+        use[run[0] : run[1] + 1] = False
+        if _chance(run, empty, weekday, use) < GAP_CHANCE:
+            lost.append(run)
+            history = use
+    recent = [r for r in lost if r[1] >= len(empty) - window]
+    if not recent:
         return None
     dates = daily["Date"]
-    return pd.Timestamp(dates.iloc[best[0]]), pd.Timestamp(dates.iloc[best[1]])
+    return pd.Timestamp(dates.iloc[recent[0][0]]), pd.Timestamp(dates.iloc[recent[0][1]])
 
 
 def classify(

@@ -1,6 +1,7 @@
-"""Risk early warning dashboard (design v2): risk velocity and tolerance over incident reports.
+"""Risk early warning dashboard (one screen): risk velocity and tolerance over incident reports.
 
-Run from the repository root so ``.streamlit/config.toml`` is picked up (the root ``app.py`` starts this file)::
+Run from the repository root so ``.streamlit/config.toml`` is picked up
+(the root ``app.py`` starts this file)::
 
     streamlit run app.py
 
@@ -77,16 +78,12 @@ def _from_hdr() -> None:
 
 
 # ── Header selectors (read first: the nav shows sigma for the chosen window and tolerance) ──
-head_l, h_unit, h_period, h_window, h_tol = st.columns(
-    [3.2, 1.3, 1.1, 1.1, 1.6], vertical_alignment="bottom"
-)
-with h_unit:
+head_l, h_unit, h_set = st.columns([3.2, 1.4, 1], vertical_alignment="bottom")
+with h_unit:  # phone only: on a laptop the unit is picked in the left list
     st.selectbox("Unit", scopes, key="scope_hdr", on_change=_from_hdr)
-with h_period:
+with h_set, st.popover("Settings", icon=":material/tune:", use_container_width=True):
     period_label = st.selectbox("Period", list(PERIODS), index=len(PERIODS) - 1, key="period")
-with h_window:
-    window = WINDOWS[st.selectbox("Window", list(WINDOWS), index=1, key="window")]
-with h_tol:
+    window = WINDOWS[st.selectbox("Average over", list(WINDOWS), index=1, key="window")]
     sigma_label = st.selectbox("Tolerance", list(SIGMA_OPTIONS), index=1, key="tolerance")
 sigma = SIGMA_OPTIONS[sigma_label]
 
@@ -109,7 +106,6 @@ def _nav_label(scope: str) -> str:
 
 with st.sidebar:
     show(WORDMARK_HTML)
-    show(view.nav_views_html())
     show(view.nav_units_title_html())
     st.radio(
         "Unit",
@@ -132,6 +128,9 @@ status = classify(kinetics.daily, kinetics.mean, kinetics.std, sigma, window)
 
 status_v = presentation.status_view(status)
 reason = presentation.status_reason(status, sigma)
+if selected == WHOLE:
+    lost = [u for u in units if _scope_of(in_period, u, window, sigma, start_date).missing]
+    reason += presentation.units_missing_text(lost)
 momentum = presentation.momentum_lines(
     kinetics.daily, window, status.tolerance is Tolerance.NO_DATA
 )
@@ -140,8 +139,9 @@ hot_unit, hot_category = presentation.hotspot(df_f)
 with head_l:
     show(view.header_html(scope_title))
 
-show(
-    view.kpis_html(
+now, causes, method = st.tabs(["Now", "Causes", "Method"])
+with now:
+    answer = view.answer_html(
         n_reports=len(df_f),
         period_days=PERIODS[period_label],
         status=status,
@@ -149,25 +149,20 @@ show(
         view=status_v,
         reason=reason,
         momentum=momentum,
-    )
-)
-show(
-    view.hero_action_html(
-        daily=kinetics.daily,
-        ucl=kinetics.ucl,
-        status=status,
-        sigma=sigma,
-        scope=scope_title,
-        view=status_v,
-        reason=reason,
         hot_unit=hot_unit,
         hot_category=hot_category,
-        chart_note=(
-            f"{window}-day trend of harm-weighted incident score. "
-            f"The dashed line is the {sigma} σ limit for a {window}-day average."
-        ),
     )
-)
+    show(
+        view.now_html(
+            answer=answer,
+            daily=kinetics.daily,
+            ucl=kinetics.ucl,
+            status=status,
+            sigma=sigma,
+            scope=scope_title,
+            window=window,
+        )
+    )
 
 totals = cast(pd.Series, df_f.groupby("Category")["weighted_score"].sum()).sort_values(
     ascending=False
@@ -176,12 +171,8 @@ grand = float(totals.sum())
 shares = [(str(k), float(v) / grand) for k, v in totals.items()] if grand > 0 else []
 first, last = start_date, end_date
 period_text = f"{first.day} {first:%b} to {last.day} {last:%b}" if not df_f.empty else "no days"
-show(
-    view.drivers_how_html(
-        shares=shares,
-        scope=scope_title,
-        period_text=period_text,
-        rule=presentation.status_rule_body(),
-    )
-)
-show(view.footer_html())
+with causes:
+    show(view.causes_html(shares=shares, scope=scope_title, period_text=period_text))
+with method:
+    show(view.method_html(presentation.status_rule_rows()))
+    show(view.footer_html())

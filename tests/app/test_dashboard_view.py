@@ -48,21 +48,20 @@ def test_reason_for_a_trend_raised_status_names_the_rule() -> None:
     assert str(TREND_RUN_DAYS) in text
 
 
-def test_every_status_has_a_reason_and_a_headline() -> None:
+def test_every_status_has_a_reason() -> None:
     for t in Tolerance:
         s = StrategicStatus(1.5, t, "95%")
         assert presentation.status_reason(s, 2)
-        assert "CICU" in presentation.headline(s, 2, "CICU")
 
 
 @pytest.mark.parametrize("unit", UNITS)
-def test_hero_and_kpi_parts_build_for_every_unit(unit: str) -> None:
+def test_answer_and_chart_build_for_every_unit(unit: str) -> None:
     df = generate_incidents()
     part = cast(pd.DataFrame, df[df["Unit"] == unit])
     k = calculate_risk_kinetics(part, 7, 2)
     status = classify(k.daily, k.mean, k.std, 2, 7)
     reason = presentation.status_reason(status, 2)
-    html = view.kpis_html(
+    html = view.answer_html(
         n_reports=len(part),
         period_days=90,
         status=status,
@@ -70,9 +69,11 @@ def test_hero_and_kpi_parts_build_for_every_unit(unit: str) -> None:
         view=presentation.status_view(status),
         reason=reason,
         momentum=presentation.momentum_lines(k.daily, 7),
+        hot_unit=unit,
+        hot_category="Fall",
     )
     assert f"{len(part):,}" in html
-    assert reason in html
+    assert reason in html.replace("\u00a0", " ")
     pad = (42, 18, 16, 30)
     svg = view.trend_svg(k.daily, k.ucl, status.z_score, 2, unit, w=760, h=300, fs=12, pad=pad)
     assert svg.count("<polyline") == 1
@@ -82,7 +83,7 @@ def test_hero_and_kpi_parts_build_for_every_unit(unit: str) -> None:
 def test_stylesheet_embeds_the_local_font_and_no_cdn() -> None:
     css = view.stylesheet()
     assert "data:font/woff2;base64," in css
-    assert "{{FONT_B64}}" not in css
+    assert "{{" not in css
     assert "http://" not in css
     assert "https://" not in css
 
@@ -102,7 +103,7 @@ def test_trend_line_is_drawn_and_fits_the_scale(window: int) -> None:
     assert "nan" not in svg
     line = re.search(r'<polyline class="trend" points="([^"]+)"', svg)
     assert line and len(line.group(1).split()) == 90 - window + 1
-    scale = [float(v) for v in re.findall(r'fill="#8A979D">([\d.]+)</text>', svg)]
+    scale = [float(v) for v in re.findall(r'fill="#5F6E75">([\d.]+)</text>', svg)]
     assert max(scale) >= ucl
 
 

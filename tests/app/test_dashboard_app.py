@@ -22,7 +22,7 @@ def run(at: AppTest | None = None) -> AppTest:
 
 
 def page_html(at: AppTest) -> str:
-    return "\n".join(str(m.value) for m in at.markdown)
+    return "\n".join(str(m.value) for m in at.markdown).replace("\u00a0", " ")
 
 
 def engine(unit: str | None, window: int, sigma: int) -> StrategicStatus:
@@ -43,10 +43,10 @@ def test_opens_on_the_unit_that_needs_attention(default_run: AppTest) -> None:
     assert default_run.radio(key="scope_nav").value == max(z, key=lambda u: z[u])
 
 
-def test_page_has_the_four_questions_and_the_trend_chart(default_run: AppTest) -> None:
+def test_page_has_three_tabs_one_chart_and_the_rule(default_run: AppTest) -> None:
     html = page_html(default_run)
-    for text in ("Is it good or bad?", "What do we do?", "Why?", "How the status is decided"):
-        assert text in html
+    assert [t.label for t in default_run.tabs] == ["Now", "Causes", "Method"]
+    assert "How the status is decided" in html
     assert 'class="trend"' in html
     assert 'class="limit"' in html
     assert 'class="zone"' in html
@@ -56,7 +56,7 @@ def test_page_has_the_four_questions_and_the_trend_chart(default_run: AppTest) -
 def test_status_card_shows_the_engine_status_and_a_reason(default_run: AppTest) -> None:
     status = engine("CICU", 7, 2)
     html = page_html(default_run)
-    assert status.tolerance.value.capitalize() in html
+    assert status.tolerance.value.lower() in html.lower()
     assert presentation.status_reason(status, 2) in html
     assert presentation.status_view(status).directive in html
 
@@ -85,7 +85,7 @@ def test_status_follows_controls(sigma_label: str, window: int) -> None:
     run(at)
     unit = at.radio(key="scope_nav").value
     expected = engine(unit, window, SIGMAS[sigma_label]).tolerance
-    assert expected.value.capitalize() in page_html(at)
+    assert expected.value.lower() in page_html(at).lower()
 
 
 def test_header_unit_and_nav_stay_in_step() -> None:
@@ -102,14 +102,14 @@ def test_whole_hospital_is_one_click_away() -> None:
     at.radio(key="scope_nav").set_value("Whole hospital")
     run(at)
     assert 'rw-h1">Whole hospital</h1>' in page_html(at)
-    assert engine(None, 7, 2).tolerance.value.capitalize() in page_html(at)
+    assert engine(None, 7, 2).tolerance.value.lower() in page_html(at).lower()
 
 
 def test_short_period_still_renders() -> None:
     at = run()
     at.selectbox(key="period").set_value("30 days")
     run(at)
-    assert "Count in the last 30 days" in page_html(at)
+    assert "In 30 days" in page_html(at)
 
 
 def test_page_carries_the_mmonfar_wordmark(default_run: AppTest) -> None:

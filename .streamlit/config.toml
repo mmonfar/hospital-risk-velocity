@@ -1,14 +1,14 @@
-# Risk early warning theme. Amber is the "watch" colour.
+# Risk early warning theme. Ochre is the "watch" colour.
 [theme]
 base = "light"
 primaryColor = "#008080"
-backgroundColor = "#F5F5F2"
+backgroundColor = "#FDFBF7"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#17242B"
-baseRadius = "12px"
-borderColor = "#E6E8E7"
-orangeColor = "#C98A1B"
-redColor = "#B3402F"
+baseRadius = "14px"
+borderColor = "#E3E5E4"
+orangeColor = "#8F6215"
+redColor = "#9C4530"
 
 [server]
 headless = true

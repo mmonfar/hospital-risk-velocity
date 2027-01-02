@@ -23,8 +23,8 @@ INK_2 = "rgba(23, 36, 43, 0.62)"  # canvas at 62%, the brand's secondary-text ru
 # NON-BRAND semantic constants. The identity has one accent and no red or amber on
 # purpose; these two are this app's own traffic-light states for "outside tolerance" and
 # "marginal", kept local exactly as staff_planner_app does. Always paired with a label.
-RED = "#b3402f"
-AMBER = "#c98a1b"
+RED = "#9C4530"
+AMBER = "#8F6215"
 
 # Momentum is "rising" above this acceleration, "cooling" below its negative (original
 # app.py threshold). A display cut-off on a value risk_kinematics computed.
@@ -32,25 +32,19 @@ MOMENTUM_DEADBAND = 0.01
 
 
 STATUS_RULE_BODY = (
-    "The latest average over the chosen window is compared with the normal range for the "
-    "period (the limit is set for an average, not for one day), and the trend line "
-    "is checked too. If the trend line has gone up every day for the last {days} days, the "
-    "status is at least Marginal variance, even when the latest average looks normal. "
-    "A rising trend never lowers an alert. A rise that lasts for weeks becomes part of the "
-    "normal range and can stop showing. If the unit has no reports for more days in a row than "
-    "chance explains, the status is No data: the reports may be missing."
+    "The latest average is compared with the normal range of the chosen period. "
+    "A rise that lasts for weeks becomes part of that range and can stop showing."
 )
-STATUS_RULE = "How the status is decided: " + STATUS_RULE_BODY
 
 
-def status_rule_body(days: int = TREND_RUN_DAYS) -> str:
-    """The rule without its title, for the "How the status is decided" card."""
-    return STATUS_RULE_BODY.format(days=days)
-
-
-def status_rule(days: int = TREND_RUN_DAYS) -> str:
-    """The status rule in plain words, for the tooltip."""
-    return STATUS_RULE.format(days=days)
+def status_rule_rows(days: int = TREND_RUN_DAYS) -> list[tuple[str, str, str]]:
+    """The rule, one row per status: (tone letter, name, when it applies)."""
+    return [
+        ("r", "Alert", "The latest average is above the limit."),
+        ("w", "Watch", f"Close to the limit, or the trend rose {days} days in a row."),
+        ("t", "Stable", "Neither of the two."),
+        ("n", "No data", "Too few days, or more empty days in a row than chance explains."),
+    ]
 
 
 @dataclass(frozen=True)
@@ -62,30 +56,23 @@ class StatusView:
 
 
 def status_view(status: StrategicStatus) -> StatusView:
-    """How one ``StrategicStatus`` is shown. Copy follows the original prompts."""
+    """How one ``StrategicStatus`` is shown. The directive is the one action, in a few words."""
     t = status.tolerance
     if t is Tolerance.OUTSIDE:
         colour = RED
-        directive = (
-            f"Alert: risk exceeds the {status.confidence} stability threshold. Intervene now."
-        )
+        directive = "Intervene now"
     elif t is Tolerance.MARGINAL:
         colour = AMBER
-        if status.rising_trend:
-            directive = (
-                f"Watch: the trend has risen for {TREND_RUN_DAYS} days in a row. Brief unit leads."
-            )
-        else:
-            directive = "Watch: risk is trending toward the upper limit. Brief unit leads."
+        directive = "Brief the unit leads"
     elif t is Tolerance.WITHIN:
         colour = TEAL
-        directive = "Stable: risk is within normal historical variation."
+        directive = "Keep watching"
     elif status.missing:
         colour = INK_2
-        directive = "Check that the reports arrived. Do not read this as a quiet unit."
+        directive = "Check that the reports arrived"
     else:
         colour = INK_2
-        directive = "No complete days in this period. Widen the date range."
+        directive = "Choose a longer period"
     return StatusView(label=t.value, colour=colour, directive=directive)
 
 
@@ -176,7 +163,7 @@ def status_reason(status: StrategicStatus, sigma: float) -> str:
     note = f" {gap}: some may be missing." if gap else ""
     if t is Tolerance.NO_DATA:
         if gap:
-            return f"{gap}: too many days in a row to be chance in this unit."
+            return f"{gap}: too many days to be chance. This is not a quiet unit."
         return "Not enough complete days in this period."
     if t is Tolerance.OUTSIDE:
         return f"The latest average is above the {sigma:g} σ limit.{note}"
@@ -187,20 +174,9 @@ def status_reason(status: StrategicStatus, sigma: float) -> str:
     return "The latest average is inside the normal range."
 
 
-def headline(status: StrategicStatus, sigma: float, scope: str) -> str:
-    """The hero card title: what the chart shows, in words, from the engine status."""
-    t = status.tolerance
-    if t is Tolerance.NO_DATA and status.missing:
-        return f"Reports in {scope} look missing"
-    if t is Tolerance.NO_DATA:
-        return f"Not enough days to judge risk in {scope}"
-    if t is Tolerance.OUTSIDE:
-        return f"Risk in {scope} is above the limit"
-    if t is Tolerance.MARGINAL:
-        if status.z_score > sigma * 0.7:
-            return f"Risk in {scope} is close to the limit"
-        return f"Risk in {scope} has risen {TREND_RUN_DAYS} days in a row"
-    return f"Risk in {scope} is within its normal range"
+def units_missing_text(units: list[str]) -> str:
+    """For the whole-hospital view: a total can hide that one unit's reports are lost."""
+    return f" Reports look missing in {', '.join(units)}." if units else ""
 
 
 def hotspot(df: pd.DataFrame) -> tuple[str, str]:

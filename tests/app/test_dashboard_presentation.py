@@ -26,9 +26,10 @@ def test_state_colours_keep_the_original_traffic_light_order() -> None:
     assert colour(Tolerance.NO_DATA) == presentation.INK_2
 
 
-def test_outside_directive_names_the_engine_confidence() -> None:
-    view = presentation.status_view(StrategicStatus(4.0, Tolerance.OUTSIDE, "99.7%"))
-    assert "99.7%" in view.directive
+def test_every_directive_is_one_short_action() -> None:
+    for t in Tolerance:
+        directive = presentation.status_view(StrategicStatus(4.0, t, "99.7%")).directive
+        assert 0 < len(directive.split()) <= 6
 
 
 SCOPES = [None, *UNITS]
@@ -127,7 +128,6 @@ def _lost(tolerance: Tolerance) -> StrategicStatus:
 def test_lost_reports_are_named_and_never_shown_as_calm():
     s = _lost(Tolerance.NO_DATA)
     assert "No reports from 3 to 6 Apr" in presentation.status_reason(s, 2)
-    assert presentation.headline(s, 2, "CICU") == "Reports in CICU look missing"
     assert "Check that the reports arrived" in presentation.status_view(s).directive
     k = calculate_risk_kinetics(generate_incidents(), 7, 2)
     lines = presentation.momentum_lines(k.daily, 7, no_data=True)
@@ -140,3 +140,9 @@ def test_an_alert_with_lost_days_keeps_the_alert_and_names_the_days():
     reason = presentation.status_reason(_lost(Tolerance.OUTSIDE), 2)
     assert reason.startswith("The latest average is above")
     assert "No reports from 3 to 6 Apr" in reason
+
+
+def test_the_whole_hospital_names_units_with_lost_reports():
+    assert presentation.units_missing_text([]) == ""
+    text = presentation.units_missing_text(["CICU", "NICU"])
+    assert text == " Reports look missing in CICU, NICU."

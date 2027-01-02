@@ -1,4 +1,4 @@
-# Hospital Risk Velocity (v2.1)
+# Hospital Risk Velocity
 
 [![Watch the 43-second teaser video](docs/media/teaser_poster.png)](docs/media/teaser.mp4)
 
@@ -15,13 +15,13 @@ Clinical risk dashboard: turns a log of incident reports into a daily harm score
 
 A total count of incidents can miss a change in severity: the same number of reports can carry more harm. This dashboard scores each incident by harm level, adds the scores up per calendar day, and then asks three questions of that daily series: is the latest day unusually high, is the trend line rising, and is the rise speeding up?
 
-One page. The left list ranks the units by risk. The header has selectors for scope (whole hospital or one unit), analysis period, kinetic window (3, 7 or 15 days) and tolerance mode (1, 2 or 3 sigma). The cards are:
+The first screen fits a laptop or a phone without scrolling. It has one message and one chart:
 
-- **Status**: one of *Within tolerance*, *Marginal variance*, *Outside tolerance* or *No data*, with a plain-words action and a "Why" line (for example "Raised by the trend: it rose 6 days in a row").
-- **Four KPI cards**, including **Momentum (latest day)**: whether the acceleration on the latest complete day is increasing, flat or decreasing. The card shows the trend state beside it, so a cooling latest day is never read as all clear while the trend line is still rising.
-- **Trend chart**: daily harm score with trend line, control limit and a "Now" marker.
-- **Drivers**: the unit and category with the largest total harm score in the selected period.
-- **How the status is decided**: the rule in plain words.
+- **Answer**: the status (*Within tolerance*, *Marginal variance*, *Outside tolerance* or *No data*), one action in a few words, and the reason in one line (for example "Raised by the trend: it rose 6 days in a row").
+- **Four facts**: distance to the limit, the trend with the latest day beside it (so a cooling latest day is never read as all clear while the trend still rises), number of reports, and main cause.
+- **Chart**: the average harm score with its limit and a "Now" marker.
+
+Two more tabs hold the rest: **Causes** (share of harm by category) and **Method** (how the status is decided). The unit is picked in the left list, or at the top on a phone. **Settings** holds the period, the averaging window (3, 7 or 15 days) and the tolerance (1, 2 or 3 sigma).
 
 The data are generated, not loaded: a seeded generator (`clinical_risk_dashboard.sample_data.generate_incidents`) produces 90 days of synthetic incident reports for five units and five categories, with a surge of medication events in one unit over the last 14 days so the dashboard has a signal to find.
 
@@ -35,7 +35,7 @@ cd hospital-risk-velocity
 python -m venv .venv
 .venv/bin/pip install -e ".[dev]"        # Windows: .venv\Scripts\pip install -e ".[dev]"
 .venv/bin/streamlit run app.py          # run from the repository root
-.venv/bin/pytest                          # optional: the test suite (329 tests)
+.venv/bin/pytest                          # optional: the test suite (341 tests)
 ```
 
 Everything installs from PyPI (numpy, pandas, streamlit). The theme and its font are bundled, so the app needs no other folder or external service.
@@ -58,7 +58,7 @@ The page opens on the unit with the highest risk. Each card says in words what i
 3. **Velocity and acceleration.** The daily score is smoothed with a trailing moving average over the chosen window `w` (no line before a full window; trailing is a choice by logic, not from a source). Velocity is the difference of the smoothed series over `w` days divided by `w`; acceleration is the same operation on velocity. The first 3 x `w` days have no complete row, so a shorter period reads *No data*.
 4. **Control limit and status.** Mean and standard deviation are taken from the daily scores over the selected period. The limit for the `w`-day average is mean + sigma x sd / sqrt(`w`) (our algebra from NIST/SEMATECH e-Handbook 6.3.2.4 and SAS/QC EWMACHART; at 7 days and 2 sigma that is mean + 0.76 daily sd). The latest complete smoothed value gives a z-score on that same scale, so the chart line is over the limit exactly when z is above sigma: above the chosen sigma is *Outside tolerance*, above 0.7 x sigma is *Marginal variance*, otherwise *Within tolerance*.
 5. **Rising-trend rule.** If the smoothed trend line rose on each of the last 6 days, a status that would read *Within tolerance* is raised to *Marginal variance*. The trend can raise a status to Marginal only; it never lowers a status and never overrides *Outside tolerance*. The 6-day run is a run-chart convention from general statistical process control practice. It is not yet tied to a published source.
-6. **Lost reports.** A day with no report counts as zero, so reports lost in an export would look like a calm unit. When the latest average rests on a run of empty days that the unit's own share of empty days would give less than 1 time in 1,000, *Within tolerance* becomes *No data* and the page names the days. A warning is never removed.
+6. **Lost reports.** A day with no report counts as zero, so reports lost in an export would look like a calm unit. A run of two or more empty days that touches the judged window is called lost when its chance is below 1 in 1,000, with each day taken at the unit's own share of empty days for that weekday (a unit closed at weekends is not flagged for them). *Within tolerance* then becomes *No data* and the page names the days. A warning is never removed.
 7. **Momentum card.** The latest complete day's acceleration is labelled *Increasing* above +0.01, *Decreasing* below -0.01 and *Flat* in between. This is a display cut-off. The card states that it describes the latest day and shows the 6-day trend state next to it.
 
 ## Parameters
@@ -81,7 +81,7 @@ The page opens on the unit with the highest risk. Each card says in words what i
 - A single daily total is sensitive to reporting volume: more reporting (not more harm) raises the score. Reporting culture is not modelled.
 - Mean and standard deviation come from the selected period itself, so a rise that lasts becomes the new normal and stops showing. In a simulated ward (90 days, 2 reports a day, 2 sigma) where reports tripled and stayed there, the status read *Outside tolerance* in 81% of runs after 14 days, 50% after 30 days and 12% after 60 days; for a doubling 39%, 24% and 9% ([`docs/evidence/lasting_rise.py`](docs/evidence/lasting_rise.py)). "Within tolerance" does not mean that the level is acceptable.
 - The latest complete day is the one judged; periods shorter than about 2 x window days return *No data*.
-- Lost reports are noticed only in units that report often. In 400 simulated units per row with 4 of the last 5 days lost, the status was not *Within tolerance* in all of them at 3 and 8 reports a day and in 95% at 2 a day, but it still read *Within tolerance* in 96% at 1 a day; there a whole lost week was noticed in 64%. With nothing lost, *No data* appeared wrongly in less than 1% of units. Single lost reports are never noticed.
+- Lost reports are noticed only in units that report often. In 400 simulated units per row with 4 of the last 5 days lost, the status still read *Within tolerance* in none at 3 or more reports a day, in 4% at 2 a day and in 97% at 1 a day. A whole lost week at 1 a day was noticed in 80%. In a unit open on weekdays only, a lost working week at 1 a day was noticed in 25%, and in all of them from 2 a day. With nothing lost, *No data* appeared wrongly in up to 1.5% of units. Single lost reports are never noticed.
 - Near-zero variation gives an unstable z-score.
 
 ## Project layout
